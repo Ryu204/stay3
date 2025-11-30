@@ -6,6 +6,8 @@ else()
     target_link_options(glfw INTERFACE -sUSE_GLFW=3)
 endif()
 
+add_subdirectory(unique-any)
+
 # Dawn needs this flag to start pulling its own dependencies
 set(DAWN_FETCH_DEPENDENCIES ON)
 set(DAWN_BUILD_SAMPLES OFF)
