@@ -1,15 +1,10 @@
 module;
 
 #include <cassert>
-#include <functional>
-#include <memory>
-#include <set>
-#include <type_traits>
-#include <unordered_map>
-#include <variant>
-#include <vector>
 
 export module stay3.ecs:system_manager;
+
+import std;
 
 import stay3.core;
 import stay3.input;

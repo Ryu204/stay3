@@ -150,7 +150,7 @@ private:
         }
         m_context->device.PopErrorScope(
             wgpu::CallbackMode::AllowSpontaneous,
-            [](wgpu::PopErrorScopeStatus status, wgpu::ErrorType type, const wgpu::StringView &message) {
+            [](wgpu::PopErrorScopeStatus status, wgpu::ErrorType type, wgpu::StringView message) {
                 if(status != wgpu::PopErrorScopeStatus::Success) {
                     log::warn("Failed to check texture creation status");
                     return;
@@ -177,7 +177,7 @@ private:
         }
         m_context->device.PopErrorScope(
             wgpu::CallbackMode::AllowSpontaneous,
-            [](wgpu::PopErrorScopeStatus status, wgpu::ErrorType type, const wgpu::StringView &message) {
+            [](wgpu::PopErrorScopeStatus status, wgpu::ErrorType type, wgpu::StringView message) {
                 if(status != wgpu::PopErrorScopeStatus::Success) {
                     log::warn("Failed to check texture view creation status");
                     return;

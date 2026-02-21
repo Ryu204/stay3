@@ -1,8 +1,8 @@
 module;
 
-#include <memory>
-
 export module stay3.program:app_launcher;
+
+import std;
 
 import stay3.ecs;
 import stay3.node;

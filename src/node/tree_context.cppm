@@ -1,12 +1,10 @@
 module;
 
 #include <cassert>
-#include <functional>
-#include <memory>
-#include <unordered_map>
-#include <utility>
 
 export module stay3.node:tree_context;
+
+import std;
 
 import stay3.core;
 import stay3.ecs;

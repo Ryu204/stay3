@@ -1,14 +1,5 @@
-#include <algorithm>
+import std;
 #include <cassert>
-#include <cmath>
-#include <exception>
-#include <iostream>
-#include <map>
-#include <random>
-#include <ranges>
-#include <string>
-#include <tuple>
-#include <unordered_set>
 import stay3;
 using namespace st;
 

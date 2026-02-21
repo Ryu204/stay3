@@ -1,13 +1,11 @@
 module;
 
-#include <memory>
-#include <queue>
-#include <string>
-#include <string_view>
 #include <GLFW/glfw3.h>
 #include <webgpu/webgpu_cpp.h>
 
 export module stay3.graphics.core:glfw_window;
+
+import std;
 
 import stay3.input;
 import stay3.core;

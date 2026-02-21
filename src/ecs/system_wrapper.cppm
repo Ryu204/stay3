@@ -1,11 +1,10 @@
 module;
 
 #include <cassert>
-#include <functional>
-#include <type_traits>
-#include <utility>
 #include <mcpp/unique_any.hpp>
 export module stay3.ecs:system_wrapper;
+
+import std;
 
 import stay3.core;
 import stay3.input;

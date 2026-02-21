@@ -1,8 +1,8 @@
 {
-    "version": 3,
+    "version": 10,
     "cmakeMinimumRequired": {
-        "major": 3,
-        "minor": 31
+        "major": 4,
+        "minor": 5
     },
     "configurePresets": [
         {
@@ -11,7 +11,8 @@
             "cacheVariables": {
                 "stay3_BUILD_TESTS": true,
                 "stay3_BUILD_EXAMPLES": true,
-                "CMAKE_BUILD_TYPE": "Debug"
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": true
             }
         },
         {

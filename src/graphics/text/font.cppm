@@ -1,15 +1,12 @@
 module;
 
 #include <cassert>
-#include <filesystem>
-#include <memory>
-#include <mutex>
-#include <optional>
-#include <span>
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
 export module stay3.graphics.text:font;
+
+import std;
 
 import stay3.core;
 import stay3.node;
