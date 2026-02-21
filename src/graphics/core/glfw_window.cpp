@@ -1,13 +1,13 @@
 module;
 
 #include <cassert>
-#include <memory>
-#include <mutex>
 #include <GLFW/glfw3.h>
 #include <webgpu/webgpu_cpp.h>
 #include <webgpu/webgpu_glfw.h>
 
 module stay3.graphics.core;
+
+import std;
 
 import stay3.input;
 import stay3.core;

@@ -3,16 +3,9 @@
  * @note It is currently a w.i.p
  */
 
-#include <algorithm>
 #include <cassert>
-#include <cmath>
-#include <cstdint>
-#include <exception>
-#include <iostream>
-#include <random>
-#include <unordered_map>
-#include <vector>
 
+import std;
 import stay3;
 
 using namespace st;

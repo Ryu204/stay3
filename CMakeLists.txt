@@ -5,13 +5,16 @@ project(stay3 VERSION 0.1 LANGUAGES CXX)
 option(stay3_BUILD_TESTS "Build tests" OFF)
 option(stay3_BUILD_EXAMPLES "Build examples" OFF)
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
 add_subdirectory(extern)
 
 add_library(stay3)
+
+set_target_properties(
+    stay3 PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
 
 target_sources(stay3
     PUBLIC FILE_SET my_modules_source TYPE CXX_MODULES FILES
@@ -156,11 +159,28 @@ target_sources(stay3
     src/systems/render/render_system.cpp
 )
 
-target_link_libraries(stay3
-    PRIVATE
-    glfw webgpu_glfw glm EnTT::EnTT stb freetype
-    angelscript-with-addons
-    mcpp::unique-any
+# TODO: Check changelog of each
+# Adds extra configuration for application using stay3
+function(stay3_app_target TARGET)
+    stay3_add_assets(${TARGET} "${CMAKE_SOURCE_DIR}/assets" "assets/stay3")
+endfunction()
+
+# Especially webgpu, that shit probably changed A LOT
+target_link_libraries(
+    stay3 PRIVATE
+    glfw
+    webgpu_glfw
+    glm::glm
+    EnTT::EnTT
+    stb
+    freetype
+)
+# TODO: Public link is unfortunate, but currently this is the only way for consumer
+# to import the root module (compile options mismatch problem). See:
+# https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
+target_link_libraries(
+    stay3 PUBLIC
+    Jolt::Jolt
 )
 # Targets linked to Jolt must compile with same instruction-related flags (avx, bmi,...)
 target_link_libraries(stay3 PUBLIC Jolt)
@@ -197,6 +217,7 @@ endfunction()
 
 if(stay3_BUILD_TESTS)
     add_subdirectory(test)
+    set_target_properties(stay3 PROPERTIES COMPILE_WARNING_AS_ERROR ON)
 endif()
 
 if(stay3_BUILD_EXAMPLES)

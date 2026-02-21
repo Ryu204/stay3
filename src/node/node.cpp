@@ -1,10 +1,10 @@
 module;
 
 #include <cassert>
-#include <memory>
-#include <utility>
 
 module stay3.node;
+
+import std;
 
 import stay3.ecs;
 import :tree_context;

@@ -1,11 +1,8 @@
 module;
 
-#include <cstdint>
-#include <functional>
-#include <memory>
-#include <unordered_map>
-
 export module stay3.node:node;
+
+import std;
 
 import stay3.ecs;
 import stay3.core;
