@@ -5,24 +5,20 @@
 [submodule "extern/glfw"]
 	path = extern/glfw
 	url = https://github.com/glfw/glfw
-	branch = master
 [submodule "extern/glm"]
 	path = extern/glm
 	url = https://github.com/g-truc/glm
-	branch = master
+	branch = 1.0
 [submodule "extern/entt"]
 	path = extern/entt
 	url = https://github.com/skypjack/entt
-	branch = master
 [submodule "extern/stb/stb"]
 	path = extern/stb/stb
 	url = https://github.com/nothings/stb.git
 	branch = master
 [submodule "extern/freetype"]
 	path = extern/freetype
-	url = https://github.com/freetype/freetype.git
-	branch = master
+	url = https://gitlab.freedesktop.org/freetype/freetype
 [submodule "extern/JoltPhysics"]
 	path = extern/JoltPhysics
 	url = https://github.com/jrouwe/JoltPhysics.git
-	branch = master

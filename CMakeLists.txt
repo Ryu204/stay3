@@ -1,6 +1,6 @@
-cmake_minimum_required(VERSION 3.31 FATAL_ERROR)
+cmake_minimum_required(VERSION 4.5 FATAL_ERROR)
 
-project(stay3 VERSION 0.1 LANGUAGES CXX)
+project(stay3 VERSION 0.2 LANGUAGES CXX)
 
 option(stay3_BUILD_TESTS "Build tests" OFF)
 option(stay3_BUILD_EXAMPLES "Build examples" OFF)
@@ -128,9 +128,25 @@ target_sources(stay3
     src/systems/render/render_system.cpp
 )
 
-target_link_libraries(stay3 PRIVATE glfw webgpu_glfw glm EnTT::EnTT stb freetype)
-# Targets linked to Jolt must compile with same instruction-related flags (avx, bmi,...)
-target_link_libraries(stay3 PUBLIC Jolt)
+# TODO: Check changelog of each
+# Adds extra configuration for application using stay3
+function(stay3_app_target TARGET)
+    stay3_add_assets(${TARGET} "${CMAKE_SOURCE_DIR}/assets" "assets/stay3")
+endfunction()
+
+# Especially webgpu, that shit probably changed A LOT
+target_link_libraries(
+    stay3 PRIVATE
+    glfw
+    webgpu_glfw
+    glm::glm
+    EnTT::EnTT
+    stb
+    freetype
+    Jolt::Jolt
+)
+
+# TODO: Verify these flags still holds relevant
 if(EMSCRIPTEN)
     target_compile_options(stay3 PUBLIC -fwasm-exceptions)
     target_link_options(stay3 PUBLIC -fwasm-exceptions -sJSPI -sALLOW_MEMORY_GROWTH)
@@ -139,28 +155,6 @@ if(EMSCRIPTEN)
 else()
     target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn)
 endif()
-
-# Copy SOURCE_DIR to new place so its relative path from TARGET executable will be DESTINATION_DIR
-function(stay3_add_assets TARGET SOURCE_DIR DESTINATION_DIR)
-    if(EMSCRIPTEN)
-        target_link_options(${TARGET} PRIVATE --preload-file=${SOURCE_DIR}@${DESTINATION_DIR})
-    else()
-        # Generate list of files to copy
-        file(GLOB_RECURSE SOURCE_FILES RELATIVE "${SOURCE_DIR}" CONFIGURE_DEPENDS "${SOURCE_DIR}/*")
-        foreach(FILE IN LISTS SOURCE_FILES)
-            set(SRC "${SOURCE_DIR}/${FILE}")
-            set(DST "$<TARGET_FILE_DIR:${TARGET}>/${DESTINATION_DIR}/${FILE}")
-            add_custom_command(TARGET ${TARGET} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SRC}" "${DST}"
-                COMMENT "Copying asset: ${SRC} -> ${DST}")
-        endforeach()
-    endif()
-endfunction()
-
-# Adds extra configuration for application using stay3
-function(stay3_app_target TARGET)
-    stay3_add_assets(${TARGET} "${CMAKE_SOURCE_DIR}/assets" "assets/stay3")
-endfunction()
 
 if(stay3_BUILD_TESTS)
     add_subdirectory(test)
