@@ -13,6 +13,13 @@ add_subdirectory(extern)
 
 add_library(stay3)
 
+set_target_properties(
+    stay3 PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
+
 target_sources(stay3
     PUBLIC FILE_SET my_modules_source TYPE CXX_MODULES FILES
 
@@ -158,6 +165,7 @@ endif()
 
 if(stay3_BUILD_TESTS)
     add_subdirectory(test)
+    set_target_properties(stay3 PROPERTIES COMPILE_WARNING_AS_ERROR ON)
 endif()
 
 if(stay3_BUILD_EXAMPLES)
