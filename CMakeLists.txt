@@ -5,10 +5,6 @@ project(stay3 VERSION 0.2 LANGUAGES CXX)
 option(stay3_BUILD_TESTS "Build tests" OFF)
 option(stay3_BUILD_EXAMPLES "Build examples" OFF)
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
 add_subdirectory(extern)
 
 add_library(stay3)
@@ -150,6 +146,12 @@ target_link_libraries(
     EnTT::EnTT
     stb
     freetype
+)
+# TODO: Public link is unfortunate, but currently this is the only way for consumer
+# to import the root module (compile options mismatch problem). See:
+# https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
+target_link_libraries(
+    stay3 PUBLIC
     Jolt::Jolt
 )
 

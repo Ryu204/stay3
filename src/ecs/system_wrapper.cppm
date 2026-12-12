@@ -1,12 +1,10 @@
 module;
 
-#include <any>
 #include <cassert>
-#include <functional>
-#include <type_traits>
-#include <utility>
 
 export module stay3.ecs:system_wrapper;
+
+import std;
 
 import stay3.core;
 import stay3.input;

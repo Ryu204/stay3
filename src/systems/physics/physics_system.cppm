@@ -1,15 +1,10 @@
 module;
 
 #include <cassert>
-#include <memory>
-#include <ranges>
-#include <vector>
-// Needed for `ecs::registry::get` structured binding
-#include <tuple>
-// Needed for `std::unordered_set` ranged for loop
-#include <unordered_set>
 
 export module stay3.system.physics;
+
+import std;
 
 import stay3.node;
 import stay3.ecs;

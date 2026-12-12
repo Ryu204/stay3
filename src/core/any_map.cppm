@@ -1,12 +1,9 @@
 module;
-
-#include <any>
 #include <cassert>
-#include <typeindex>
-#include <unordered_map>
-#include <utility>
 
 export module stay3.core:any_map;
+
+import std;
 
 namespace st {
 
