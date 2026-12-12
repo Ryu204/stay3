@@ -1,11 +1,10 @@
 module;
 
-#include <atomic>
-#include <filesystem>
-#include <optional>
 #include <webgpu/webgpu_cpp.h>
 
 module stay3.system.render.priv;
+
+import std;
 
 import stay3.core;
 import stay3.graphics.core;
@@ -15,21 +14,42 @@ import :wait;
 
 namespace st {
 
+namespace {
+
+#ifdef __has_embed
+#    if __has_embed("./my_shader.wgsl")
+#        ifdef __clang__
+#            pragma clang diagnostic push
+#            pragma clang diagnostic ignored "-Wc23-extensions"
+#        endif
+
+// NOLINTNEXTLINE(*-avoid-c-arrays)
+constexpr char builtin_shader[]{
+#        embed "./my_shader.wgsl"
+    ,
+    '\0',
+};
+
+#        ifdef __clang__
+#            pragma clang diagnostic pop
+#        endif
+#    else
+#        error "Failed to embed ./my_shader.wgsl"
+#    endif
+#else
+#    error "Compiler does not support #embed"
+#endif
+
+static_assert(sizeof(builtin_shader) > 1, "Empty shader source");
+
 struct shader_modules {
     wgpu::ShaderModule vertex;
     wgpu::ShaderModule fragment;
 };
 
-std::optional<shader_modules> create_shader_modules(const wgpu::Instance &instance, const wgpu::Device &device, const std::filesystem::path &shader_path) {
-    const auto maybe_source = read_file_as_str_nothrow(shader_path);
-    if(!maybe_source.has_value()) {
-        log::error("Shader file not found");
-        return std::nullopt;
-    }
-    const auto &source = maybe_source.value();
-
+std::optional<shader_modules> create_shader_modules(const wgpu::Instance &instance, const wgpu::Device &device) {
     wgpu::ShaderSourceWGSL source_desc;
-    source_desc.code = source.c_str();
+    source_desc.code = wgpu::StringView(static_cast<const char *>(builtin_shader), sizeof(builtin_shader));
     source_desc.sType = wgpu::SType::ShaderSourceWGSL;
     wgpu::ShaderModuleDescriptor vertex_desc{.nextInChain = &source_desc};
 
@@ -39,13 +59,13 @@ std::optional<shader_modules> create_shader_modules(const wgpu::Instance &instan
     const auto shader_module = device.CreateShaderModule(&vertex_desc);
     auto fut = device.PopErrorScope(
         wgpu::CallbackMode::AllowSpontaneous,
-        [&is_creation_successful, &shader_path, &is_query_done](wgpu::PopErrorScopeStatus status, wgpu::ErrorType type, wgpu::StringView message) {
+        [&is_creation_successful, &is_query_done](wgpu::PopErrorScopeStatus status, wgpu::ErrorType type, wgpu::StringView message) {
             if(status != wgpu::PopErrorScopeStatus::Success) {
                 log::warn("Failed to check shader module creation status");
             } else if(type == wgpu::ErrorType::NoError) {
                 is_creation_successful = true;
             } else {
-                log::error("Shader module creation from ", shader_path, " failed:\n", message, " (code ", static_cast<std::uint32_t>(status), ")");
+                log::error("Builtin shader module creation failed:\n", message, " (code ", static_cast<std::uint32_t>(status), ")");
             }
             is_query_done.store(true);
         });
@@ -62,11 +82,12 @@ std::optional<shader_modules> create_shader_modules(const wgpu::Instance &instan
     };
 }
 
+} // namespace
+
 wgpu::RenderPipeline create_pipeline(
     const wgpu::Instance &instance,
     const wgpu::Device &device,
     const texture_formats &texture_formats,
-    const std::filesystem::path &shader_path,
     const bind_group_layouts &layouts,
     bool culling
 
@@ -76,13 +97,13 @@ wgpu::RenderPipeline create_pipeline(
         .bindGroupLayouts = layouts.all_layouts().data(),
     };
     const auto layout = device.CreatePipelineLayout(&layout_desc);
-    const auto shader_modules = [&instance](const auto &device, const auto &path) {
-        auto maybe_modules = create_shader_modules(instance, device, path);
+    const auto shader_modules = [&instance](const auto &device) {
+        auto maybe_modules = create_shader_modules(instance, device);
         if(!maybe_modules.has_value()) {
             throw graphics_error{"Failed to create shader"};
         }
         return maybe_modules.value();
-    }(device, shader_path);
+    }(device);
     std::array<wgpu::VertexAttribute, 4> vertex_attribs = {
         wgpu::VertexAttribute{
             .format = wgpu::VertexFormat::Float32x4,
