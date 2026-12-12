@@ -1,13 +1,12 @@
 module;
 
 #include <cassert>
-#include <optional>
-#include <unordered_map>
-#include <vector>
 #define STB_RECT_PACK_IMPLEMENTATION
 #include <stb/stb_rect_pack.h>
 
 export module stay3.system.text.priv:font_atlas;
+
+import std;
 
 import stay3.graphics.core;
 import stay3.graphics.text;

@@ -1,8 +1,8 @@
 module;
 
-#include <numbers>
-
 export module stay3.core:math;
+
+import std;
 
 export namespace st {
 

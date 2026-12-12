@@ -1,10 +1,8 @@
 module;
 
-#include <type_traits>
-#include <utility>
-#include <variant>
-
 export module stay3.input:event;
+
+import std;
 
 import :keyboard;
 

@@ -11,7 +11,7 @@ add_library(stay3)
 
 set_target_properties(
     stay3 PROPERTIES
-    CXX_STANDARD 23
+    CXX_STANDARD 26
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
 )
@@ -158,12 +158,6 @@ target_sources(stay3
     src/systems/render/priv/pipeline.cpp
     src/systems/render/render_system.cpp
 )
-
-# TODO: Check changelog of each
-# Adds extra configuration for application using stay3
-function(stay3_app_target TARGET)
-    stay3_add_assets(${TARGET} "${CMAKE_SOURCE_DIR}/assets" "assets/stay3")
-endfunction()
 
 # Especially webgpu, that shit probably changed A LOT
 target_link_libraries(

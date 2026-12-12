@@ -1,8 +1,8 @@
 module;
 
-#include <functional>
-
 export module stay3.system.runtime_info;
+
+import std;
 
 import stay3.graphics.core;
 

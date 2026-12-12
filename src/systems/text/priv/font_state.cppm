@@ -1,8 +1,8 @@
 module;
 
-#include <unordered_map>
-
 export module stay3.system.text.priv:font_state;
+
+import std;
 
 import stay3.graphics.text;
 import stay3.ecs;

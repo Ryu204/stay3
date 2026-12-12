@@ -1,12 +1,10 @@
 module;
 
-#include <algorithm>
-#include <filesystem>
-#include <type_traits>
-#include <variant>
 #include <webgpu/webgpu_cpp.h>
 
 module stay3.system.render;
+
+import std;
 
 import stay3.node;
 import stay3.ecs;
@@ -18,8 +16,8 @@ import stay3.system.render.priv;
 
 namespace st {
 
-render_system::render_system(const vec2u &surface_size, std::filesystem::path shader_path, const render_config &config)
-    : m_config{config}, m_surface_size{surface_size}, m_shader_path{std::move(shader_path)} {}
+render_system::render_system(const vec2u &surface_size, const render_config &config)
+    : m_config{config}, m_surface_size{surface_size} {}
 
 void render_system::start(tree_context &ctx) {
     auto &window = ctx.vars().get<runtime_info>().window();
@@ -30,7 +28,7 @@ void render_system::start(tree_context &ctx) {
     };
     m_depth_texture = create_depth_texture_view(m_global.device, m_surface_size, formats.depth);
     m_bind_group_layouts = bind_group_layouts{m_global.device};
-    m_pipeline = create_pipeline(m_global.instance, m_global.device, formats, m_shader_path, *m_bind_group_layouts, m_config.culling);
+    m_pipeline = create_pipeline(m_global.instance, m_global.device, formats, *m_bind_group_layouts, m_config.culling);
     setup_signals(ctx);
 
     m_texture_subsystem.start(ctx, m_global);

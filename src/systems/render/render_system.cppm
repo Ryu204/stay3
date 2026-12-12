@@ -1,10 +1,10 @@
 module;
 
-#include <filesystem>
-#include <optional>
 #include <webgpu/webgpu_cpp.h>
 
 export module stay3.system.render;
+
+import std;
 
 import stay3.core;
 import stay3.node;
@@ -16,7 +16,7 @@ export namespace st {
 
 class render_system {
 public:
-    render_system(const vec2u &surface_size, std::filesystem::path shader_path, const render_config &config = {});
+    render_system(const vec2u &surface_size, const render_config &config = {});
     void start(tree_context &ctx);
     void render(tree_context &ctx);
     void cleanup(tree_context &) const;
@@ -39,7 +39,6 @@ private:
 
     render_config m_config;
     vec2u m_surface_size;
-    std::filesystem::path m_shader_path;
     texture_subsystem m_texture_subsystem;
     material_subsystem m_material_subsystem;
     mesh_subsystem m_mesh_subsystem;

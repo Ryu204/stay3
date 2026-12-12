@@ -1,11 +1,10 @@
 module;
 
 #include <cassert>
-#include <cstdint>
-#include <string_view>
-#include <type_traits>
 
 export module stay3.ecs:system_data;
+
+import std;
 
 import stay3.core;
 import stay3.input;

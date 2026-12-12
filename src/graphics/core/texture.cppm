@@ -1,13 +1,11 @@
 module;
 
 #include <cassert>
-#include <cstdint>
-#include <filesystem>
-#include <queue>
-#include <variant>
 #include <webgpu/webgpu_cpp.h>
 
 export module stay3.graphics.core:texture;
+
+import std;
 
 import stay3.core;
 import stay3.ecs;

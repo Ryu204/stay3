@@ -1,7 +1,6 @@
-#include <iterator>
-#include <type_traits>
 #include <catch2/catch_all.hpp>
 
+import std;
 import stay3.ecs;
 using Catch::Approx;
 using Catch::Matchers::Contains;

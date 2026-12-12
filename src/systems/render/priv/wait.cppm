@@ -1,11 +1,12 @@
 module;
 
-#include <atomic>
 #include <webgpu/webgpu_cpp.h>
 #ifdef __EMSCRIPTEN__
 #    include <emscripten.h>
 #endif
 export module stay3.system.render.priv:wait;
+
+import std;
 
 export namespace st {
 

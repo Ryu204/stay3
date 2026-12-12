@@ -1,5 +1,5 @@
-#include <algorithm>
 #include <catch2/catch_all.hpp>
+import std;
 import stay3.node;
 import stay3.ecs;
 

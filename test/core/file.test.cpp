@@ -1,7 +1,6 @@
-#include <optional>
-#include <string>
 #include <catch2/catch_all.hpp>
 
+import std;
 import stay3.core;
 using Catch::Matchers::ContainsSubstring;
 using Catch::Matchers::MessageMatches;

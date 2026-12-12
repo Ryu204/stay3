@@ -1,10 +1,10 @@
 module;
 
-#include <cstdint>
-#include <string_view>
 #include <GLFW/glfw3.h>
 
 export module stay3.input:keyboard;
+
+import std;
 
 export namespace st {
 

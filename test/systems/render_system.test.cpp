@@ -1,5 +1,5 @@
-#include <cmath>
 #include <catch2/catch_all.hpp>
+import std;
 import stay3;
 import stay3.test_helper;
 using namespace st;

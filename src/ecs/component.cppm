@@ -1,9 +1,8 @@
 module;
 
-#include <cstdint>
-#include <type_traits>
-
 export module stay3.ecs:component;
+
+import std;
 
 import :entity;
 

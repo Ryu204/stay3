@@ -1,12 +1,12 @@
 module;
 
-#include <filesystem>
-
 #ifdef __EMSCRIPTEN__
 #    include <emscripten.h>
 #endif
 
 module stay3.program;
+
+import std;
 
 import stay3.ecs;
 import stay3.node;
@@ -34,7 +34,7 @@ app &app::enable_default_systems() {
         .run_as<sys_type::start>(sys_priority::very_high)
         .run_as<sys_type::post_update>(sys_priority::very_low);
     m_ecs_systems
-        .add<render_system>(m_window.size(), std::filesystem::path{m_config.assets_dir} / "shaders" / "my_shader.wgsl", m_config.render)
+        .add<render_system>(m_window.size(), m_config.render)
         .run_as<sys_type::start>(sys_priority::very_high)
         .run_as<sys_type::render>()
         .run_as<sys_type::cleanup>(sys_priority::very_low);

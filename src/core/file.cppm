@@ -1,12 +1,8 @@
 module;
 
-#include <filesystem>
-#include <fstream>
-#include <optional>
-#include <string>
-#include <string_view>
-
 export module stay3.core:file;
+
+import std;
 
 import :logger;
 import :error;
@@ -33,7 +29,7 @@ std::string read_file_as_str(const std::filesystem::path &path) {
 
         // Reserve space and read the file content
         std::string result;
-        result.reserve(static_cast<size_t>(size));
+        result.reserve(static_cast<std::size_t>(size));
         file.seekg(0, std::ios::beg);
 
         // Using this approach instead of std::getline to handle all types of line endings consistently
