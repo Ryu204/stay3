@@ -1,11 +1,12 @@
 module;
 
 #include <cassert>
-#include <type_traits>
 
 #include <entt/entt.hpp>
 
 export module stay3.ecs:entity;
+
+import std;
 
 export namespace st {
 

@@ -1,15 +1,13 @@
 module;
 
-#include <cmath>
-#include <format>
-#include <iostream>
-
 #ifdef __EMSCRIPTEN__
 #    include <catch2/catch_all.hpp>
 #    include <emscripten.h>
 #endif
 
 export module stay3.test_helper;
+
+import std;
 
 import stay3;
 

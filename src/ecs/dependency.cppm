@@ -1,10 +1,10 @@
 module;
 
 #include <cassert>
-#include <type_traits>
-#include <utility>
 
 export module stay3.ecs:dependency;
+
+import std;
 
 import :ecs_registry;
 import :component;

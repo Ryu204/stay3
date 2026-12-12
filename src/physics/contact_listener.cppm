@@ -1,6 +1,4 @@
 module;
-#include <functional>
-#include <vector>
 // clang-format off
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Collision/ContactListener.h>
@@ -8,6 +6,8 @@ module;
 // clang-format on
 
 export module stay3.physics:contact_listener;
+
+import std;
 
 import stay3.ecs;
 import stay3.core;

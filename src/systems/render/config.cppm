@@ -1,9 +1,10 @@
 module;
 
-#include <cstdint>
 #include <webgpu/webgpu_cpp.h>
 
 export module stay3.system.render.config;
+
+import std;
 
 export namespace st {
 

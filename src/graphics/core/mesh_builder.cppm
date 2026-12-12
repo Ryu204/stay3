@@ -1,12 +1,10 @@
 module;
 
 #include <cassert>
-#include <cmath>
-#include <cstdint>
-#include <optional>
-#include <vector>
 
 export module stay3.graphics.core:mesh_builder;
+
+import std;
 
 import stay3.core;
 import stay3.ecs;

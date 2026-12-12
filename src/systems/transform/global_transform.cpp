@@ -1,10 +1,10 @@
 module;
 
 #include <cassert>
-#include <cstdint>
-#include <unordered_map>
 
 module stay3.system.transform;
+
+import std;
 
 import stay3.node;
 import stay3.core;

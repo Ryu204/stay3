@@ -1,7 +1,5 @@
 #include <cassert>
-#include <exception>
-#include <iostream>
-
+import std;
 import stay3;
 
 using namespace st;

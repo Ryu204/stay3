@@ -1,11 +1,10 @@
 module;
 
-#include <cstdint>
-#include <iostream>
-#include <span>
 #include <webgpu/webgpu_cpp.h>
 
 export module stay3.core:logger;
+
+import std;
 
 export namespace st::log {
 

@@ -1,8 +1,8 @@
 module;
 
-#include <string>
-
 export module stay3.program:config;
+
+import std;
 
 import stay3.graphics.core;
 import stay3.system.render;

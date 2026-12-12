@@ -1,9 +1,8 @@
 module;
 
-#include <functional>
-#include <optional>
-
 export module stay3.physics:properties;
+
+import std;
 
 import stay3.core;
 

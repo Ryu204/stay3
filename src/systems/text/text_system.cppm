@@ -1,10 +1,10 @@
 module;
 
 #include <cassert>
-#include <cstdint>
-#include <vector>
 
 export module stay3.system.text;
+
+import std;
 
 import stay3.node;
 import stay3.core;

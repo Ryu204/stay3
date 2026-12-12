@@ -1,8 +1,8 @@
 module;
 
-#include <random>
-
 export module stay3.core:color;
+
+import std;
 
 import :vector;
 
