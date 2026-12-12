@@ -26,8 +26,6 @@ namespace {
 // NOLINTNEXTLINE(*-avoid-c-arrays)
 constexpr char builtin_shader[]{
 #        embed "./my_shader.wgsl"
-    ,
-    '\0',
 };
 
 #        ifdef __clang__
