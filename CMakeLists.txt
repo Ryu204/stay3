@@ -140,6 +140,7 @@ target_link_libraries(
     EnTT::EnTT
     stb
     freetype
+    mcpp::unique-any
 )
 # TODO: Public link is unfortunate, but currently this is the only way for consumer
 # to import the root module (compile options mismatch problem). See:
