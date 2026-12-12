@@ -1,8 +1,8 @@
 module;
 
-#include <cstdint>
-
 export module stay3.program:app;
+
+import std;
 
 import stay3.ecs;
 import stay3.node;

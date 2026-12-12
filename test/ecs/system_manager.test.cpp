@@ -1,7 +1,5 @@
-#include <string>
-#include <type_traits>
 #include <catch2/catch_all.hpp>
-
+import std;
 import stay3.core;
 import stay3.ecs;
 import stay3.input;

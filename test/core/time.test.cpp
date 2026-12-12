@@ -1,7 +1,6 @@
-#include <chrono>
-#include <thread>
 #include <catch2/catch_test_macros.hpp>
 
+import std;
 import stay3;
 
 using namespace st;

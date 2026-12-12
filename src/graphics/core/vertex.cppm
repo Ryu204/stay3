@@ -1,10 +1,8 @@
 module;
 
-#include <cstdint>
-#include <optional>
-#include <vector>
-
 export module stay3.graphics.core:vertex;
+
+import std;
 
 import stay3.core;
 

@@ -1,8 +1,8 @@
 module;
 
-#include <cstdint>
-
 export module stay3.physics:rigidbody;
+
+import std;
 
 namespace st {
 export struct rigidbody {

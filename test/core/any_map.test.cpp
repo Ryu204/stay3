@@ -1,6 +1,6 @@
-#include <string>
 #include <catch2/catch_test_macros.hpp>
 
+import std;
 import stay3.core;
 
 TEST_CASE("any_map basic functionality", "[any_map]") {

@@ -1,9 +1,8 @@
 module;
 
-#include <exception>
-#include <string>
-
 export module stay3.core:error;
+
+import std;
 
 export namespace st {
 struct error: public std::exception {

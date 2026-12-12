@@ -1,7 +1,6 @@
 module;
 
 #include <cassert>
-#include <variant>
 // clang-format off
 #include <Jolt/Jolt.h>
 // clang-format on
@@ -11,6 +10,7 @@ module;
 
 export module stay3.physics:collider;
 
+import std;
 import stay3.core;
 
 export namespace st {

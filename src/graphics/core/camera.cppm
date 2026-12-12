@@ -1,10 +1,8 @@
 module;
 
-#include <cstdint>
-#include <optional>
-#include <variant>
-
 export module stay3.graphics.core:camera;
+
+import std;
 
 import stay3.core;
 

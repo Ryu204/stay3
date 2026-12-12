@@ -1,9 +1,8 @@
 module;
 
-#include <chrono>
-#include <utility>
-
 module stay3.core;
+
+import std;
 
 namespace st {
 stop_watch::stop_watch()

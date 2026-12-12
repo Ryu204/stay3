@@ -1,12 +1,7 @@
-#include <iterator>
-#include <ranges>
-#include <tuple>
-#include <unordered_map>
-#include <unordered_set>
 #include <catch2/catch_all.hpp>
-
-using Catch::Matchers::Contains;
+import std;
 import stay3.ecs;
+using Catch::Matchers::Contains;
 using namespace st;
 
 struct fixture {

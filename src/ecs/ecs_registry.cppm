@@ -1,14 +1,10 @@
 module;
 
-#include <concepts>
-#include <iterator>
-#include <ranges>
-#include <type_traits>
-#include <typeindex>
-#include <utility>
 #include <entt/entt.hpp>
 
 export module stay3.ecs:ecs_registry;
+
+import std;
 
 import stay3.core;
 import :entity;

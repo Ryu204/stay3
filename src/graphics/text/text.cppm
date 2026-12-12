@@ -1,9 +1,8 @@
 module;
 
-#include <cstdint>
-#include <string>
-
 export module stay3.graphics.text:text;
+
+import std;
 
 import stay3.ecs;
 import :font;

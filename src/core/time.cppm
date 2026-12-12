@@ -1,8 +1,8 @@
 module;
 
-#include <chrono>
-
 export module stay3.core:time;
+
+import std;
 
 export namespace st {
 

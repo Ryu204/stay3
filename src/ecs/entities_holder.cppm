@@ -1,13 +1,11 @@
 module;
 
-#include <algorithm>
 #include <cassert>
-#include <concepts>
-#include <cstddef>
-#include <vector>
 #include <entt/entt.hpp>
 
 export module stay3.ecs:entities_holder;
+
+import std;
 
 import stay3.core;
 

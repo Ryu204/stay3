@@ -1,9 +1,8 @@
 module;
 
-#include <cstdint>
-#include <type_traits>
-
 export module stay3.ecs:system_data;
+
+import std;
 
 import stay3.core;
 import stay3.input;

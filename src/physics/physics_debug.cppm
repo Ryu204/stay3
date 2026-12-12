@@ -1,15 +1,14 @@
 module;
 
 #include <cassert>
-#include <functional>
-#include <ranges>
-#include <vector>
 // clang-format off
 #include <Jolt/Jolt.h>
 // clang-format on
 #include <Jolt/Renderer/DebugRenderer.h>
 
 export module stay3.physics.debug;
+
+import std;
 
 import stay3.core;
 import stay3.node;
