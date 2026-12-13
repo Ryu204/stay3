@@ -318,6 +318,7 @@ private:
             return JPH::EMotionType::Kinematic;
         default:
             assert(false && "Invalid value");
+            throw error{"Invalid value"};
         }
     }
     JPH::PhysicsSystem m_physics_system;

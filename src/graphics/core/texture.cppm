@@ -9,6 +9,7 @@ import std;
 
 import stay3.core;
 import stay3.ecs;
+import :error;
 
 export namespace st {
 
@@ -45,6 +46,7 @@ public:
             return wgpu::TextureFormat::R8Unorm;
         default:
             assert(false && "Unimplemented");
+            throw graphics_error{"Unimplemented"};
         }
     }
     static unsigned int format_to_channel_count(format fm) {
@@ -55,6 +57,7 @@ public:
             return 1;
         default:
             assert(false && "Unimplemented");
+            throw graphics_error{"Unimplemented"};
         }
     }
     texture_2d(format fm = format::rgba8unorm, const vec2u &size = {256, 256})

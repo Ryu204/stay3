@@ -2,9 +2,6 @@
 
 import stay3.core;
 
-using st::signal;
-using st::sink;
-
 namespace {
 using signature = void(int &);
 
@@ -21,8 +18,8 @@ struct adder {
 } // namespace
 
 TEST_CASE("Signal is correctly published") {
-    signal<signature> sn;
-    sink sk{sn};
+    st::signal<signature> sn;
+    st::sink sk{sn};
     int value = 1;
 
     SECTION("Free function") {
