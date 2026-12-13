@@ -2,11 +2,25 @@
 
 **stay3** is a game framework allowing rapid development... to be continued.
 
-As of document writing (01/2025), only Ninja and Visual Studio support modules.
+As of Dec 2026, the following tools are tested and supported. Others should be available once they have better support for newer features.
 
-However, currently `EnTT` failed to build if used inside a module with MSVC.
+Platforms:
+- Windows 11
+- Linux
+- ~~macOS~~
+
+Compilers:
+- clang `>=21.3`
+- gcc `>=16.2`
+- ~~emscripten~~
+- ~~msvc~~
+
+CMake (`>=4.5`) generators:
+- Ninja `>=1.13`
+- ~~Visual Studio~~
 
 # Demo
+**TODO: UPDATE THIS DEMO SECTION ONCE EMSCRIPTEN IS READY**
 
 Since the web version makes use of some features that are not wildly supported yet, it's recommended viewer use a Chromium based browser on desktop.
 
@@ -286,24 +300,12 @@ This leads to some pitfall if a game logic depends on a component's lifecycle me
 
 # Build instructions
 
-Requirements: C++ toolchains capable of compiling C++23 and CMake version 3.31 or higher. Including but not limited to (May 30th 2025):
-
-* `clang >= 19`
-* `emscripten>=4`
-* <del>`msvc >= v17.14`
-* <del>`gcc>=14`
-
-Currently, most major compilers cannot build and I'm developing with Clang.
-
-(Linux only) Install dependencies:
-```
-sudo apt-get install libxi-dev libxrandr-dev libxinerama-dev libxcursor-dev mesa-common-dev libx11-xcb-dev pkg-config nodejs npm libwayland-dev libxkbcommon-dev xorg-dev
-```
+Please check your toolchain is at least the version specified at the beginning.
 
 ```sh
 # root directory
 # Get build dependencies
-git submodule update --init --remote
+git submodule update --init
 # Configure project
 cmake -S . -B build -GNinja
 ```

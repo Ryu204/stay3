@@ -153,39 +153,60 @@ target_sources(stay3
 
     src/node/node.cpp
 
+    src/ecs/entity.cpp
+
     src/systems/transform/global_transform.cpp
     src/systems/render/priv/init_result.cpp
     src/systems/render/priv/pipeline.cpp
     src/systems/render/render_system.cpp
+    src/systems/text/priv/font_atlas.cpp
 )
 
 # Especially webgpu, that shit probably changed A LOT
+# TODO: modularize into different functionalities instead of monolithic
 target_link_libraries(
     stay3 PRIVATE
-    glfw
-    webgpu_glfw
-    glm::glm
     EnTT::EnTT
-    stb
     freetype
+    glfw
+    glm::glm
     mcpp::unique-any
+    stb
 )
-# TODO: Public link is unfortunate, but currently this is the only way for consumer
-# to import the root module (compile options mismatch problem). See:
-# https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
 target_link_libraries(
     stay3 PUBLIC
+    # TODO: Public link is unfortunate, but currently this is the only way for consumer
+    # to import the root module (compile options mismatch problem). See:
+    # https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
     Jolt::Jolt
 )
 # Targets linked to Jolt must compile with same instruction-related flags (avx, bmi,...)
 target_link_libraries(stay3 PUBLIC Jolt)
 if(EMSCRIPTEN)
-    target_compile_options(stay3 PUBLIC -fwasm-exceptions)
-    target_link_options(stay3 PUBLIC -fwasm-exceptions -sJSPI -sALLOW_MEMORY_GROWTH)
-    target_link_options(stay3 PRIVATE -sUSE_GLFW=3)
+    if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
+        message("Hello world")
+        message(
+            FATAL_ERROR "Emscripten does not set CMAKE_CXX_STDLIB_MODULES_JSON (bug)."
+            "It should be fixed soon TM.For now, we should define dummy CMAKE_CXX_MODULE_STD."
+        )
+    endif()
+    target_compile_options(stay3 PRIVATE -fwasm-exceptions -flto)
+    target_link_options(stay3 PRIVATE
+        # Neccessary
+        # None that is PRIVATE so far
+        # Performance
+        -flto --closure 2
+    )
+    # Options that have to be public otherwise the build or runtime will fail
+    # Last checked: version 7.0.5
+    target_link_options(stay3 PUBLIC
+        -sALLOW_MEMORY_GROWTH
+        -fwasm-exceptions
+        -sJSPI
+    )
     target_link_libraries(stay3 PRIVATE dawn::emdawnwebgpu_cpp)
 else()
-    target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn)
+    target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn webgpu_glfw)
 endif()
 
 # Copy SOURCE_DIR to new place so its relative path from TARGET executable will be DESTINATION_DIR
@@ -213,6 +234,9 @@ endfunction()
 if(stay3_BUILD_TESTS)
     add_subdirectory(test)
     set_target_properties(stay3 PROPERTIES COMPILE_WARNING_AS_ERROR ON)
+    if(CMAKE_CXX_COMPILER_ID MATCHES GNU)
+        target_compile_options(stay3 PRIVATE -Wno-expose-global-module-tu-local)
+    endif()
 endif()
 
 if(stay3_BUILD_EXAMPLES)

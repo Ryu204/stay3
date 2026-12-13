@@ -153,7 +153,16 @@ void glfw_window::own_glfw_user_pointer() {
     glfwSetWindowUserPointer(m_window, static_cast<void *>(this));
 }
 wgpu::Surface glfw_window::create_wgpu_surface(const wgpu::Instance &instance) {
+#ifdef __EMSCRIPTEN__
+    // Adapted from: extern/dawn/src/dawn/samples/SampleUtils.cpp
+    wgpu::EmscriptenSurfaceSourceCanvasHTMLSelector canvasDesc{};
+    canvasDesc.selector = "#canvas";
+    wgpu::SurfaceDescriptor surfaceDesc = {};
+    surfaceDesc.nextInChain = &canvasDesc;
+    return instance.CreateSurface(&surfaceDesc);
+#elif
     return wgpu::glfw::CreateSurfaceForWindow(instance, m_window);
+#endif
 }
 
 vec2u glfw_window::size() const {

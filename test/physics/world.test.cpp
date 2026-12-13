@@ -56,13 +56,13 @@ TEST_CASE("World state behavior") {
 
     SECTION("Transform setter/getter") {
         wld.set_transform(dynamic_id, position, orientation);
-        auto tf = wld.transform(dynamic_id);
+        auto tf = wld.transform_of(dynamic_id);
         REQUIRE(approx_equal(tf.position(), position));
         REQUIRE(approx_equal_orientation(tf.orientation(), orientation));
     }
 
     SECTION("Freefall rigidbody") {
-        auto tf = wld.transform(dynamic_id);
+        auto tf = wld.transform_of(dynamic_id);
         constexpr auto predicted_pos = position + default_time * 1.F * default_time / 2.F * physics_config::earth_gravity;
         // Predicted pos is only the correct one if there is no drag
         REQUIRE(predicted_pos.y < tf.position().y);
@@ -74,13 +74,13 @@ TEST_CASE("World state behavior") {
         physics_world wld{dummy_1, {.gravity = {}}};
         auto body = wld.create(collider::info{box{1, 1, 1}}, position, orientation, rigidbody{.motion_type = rigidbody::type::dynamic}, new_entity());
         advance(wld);
-        REQUIRE(approx_equal(wld.transform(body).position(), position));
+        REQUIRE(approx_equal(wld.transform_of(body).position(), position));
     }
 
     SECTION("Entity data") {
         auto en = new_entity();
         auto id = wld.create(collider::info{box{1, 1, 1}}, position, orientation, rigidbody{.motion_type = rigidbody::type::fixed}, en);
-        REQUIRE(wld.entity(id) == en);
+        REQUIRE(wld.entity_of(id) == en);
     }
 
     SECTION("Destruction does not throw") {

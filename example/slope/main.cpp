@@ -1,5 +1,5 @@
-import std;
 #include <cassert>
+import std;
 import stay3;
 using namespace st;
 
@@ -379,7 +379,7 @@ public:
                     text{
                         .content = u8"0",
                         .size = 60,
-                        .font = reg.view<tags::font_asset>().front(),
+                        .text_font = reg.view<tags::font_asset>().front(),
                     });
             }
         }>(game_start_pl);
@@ -458,7 +458,7 @@ public:
                     text{
                         .content = u8"Press SPACE to start",
                         .size = text_size,
-                        .font = reg.view<tags::font_asset>().front(),
+                        .text_font = reg.view<tags::font_asset>().front(),
                     });
                 reg.emplace<space_to_play>(text_en);
             } else if(game::is_state(game::state::play, reg)) {
@@ -478,7 +478,7 @@ public:
                     text{
                         .content = u8"You lose. Press SPACE to restart",
                         .size = text_size,
-                        .font = reg.view<tags::font_asset>().front(),
+                        .text_font = reg.view<tags::font_asset>().front(),
                     });
                 reg.emplace<space_to_replay>(text_en);
             }

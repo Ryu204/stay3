@@ -83,8 +83,8 @@ public:
     /// The velocities of inBody1 and inBody2 are the velocities before the contact has been resolved, so you can use this to
     /// estimate the collision impulse to e.g. determine the volume of the impact sound to play (see: EstimateCollisionResponse).
     void OnContactAdded(const JPH::Body &body_1, const JPH::Body &body_2, const JPH::ContactManifold &manifold, JPH::ContactSettings &settings) override {
-        auto en1 = entity(body_1);
-        auto en2 = entity(body_2);
+        auto en1 = get_entity(body_1);
+        auto en2 = get_entity(body_2);
         auto &reg = m_registry.get();
 
         if(reg.contains<collision_enter>(en1)) {
@@ -107,8 +107,8 @@ public:
     /// detect this by keeping the old shape (before adding/removing a part) around until the next PhysicsSystem::Update (when the OnContactPersisted
     /// callbacks are triggered) and resolving the sub shape ID against both the old and new shape to see if they still refer to the same child shape.
     void OnContactPersisted(const JPH::Body &body_1, const JPH::Body &body_2, const JPH::ContactManifold &manifold, JPH::ContactSettings &settings) override {
-        auto en1 = entity(body_1);
-        auto en2 = entity(body_2);
+        auto en1 = get_entity(body_1);
+        auto en2 = get_entity(body_2);
         auto &reg = m_registry.get();
 
         if(reg.contains<collision_stay>(en1)) {
@@ -150,7 +150,7 @@ public:
     }
 
 private:
-    static entity entity(const JPH::Body &body) {
+    static entity get_entity(const JPH::Body &body) {
         return entity::from_numeric(static_cast<std::uint32_t>(body.GetUserData()));
     }
     std::reference_wrapper<ecs_registry> m_registry;
