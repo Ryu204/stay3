@@ -86,10 +86,10 @@ void render_system::render(tree_context &ctx) {
         auto [data, state] = reg.get<rendered_mesh, rendered_mesh_state>(en);
         if(data->mat != material) {
             material = data->mat;
-            const auto material_bind_group = reg.get<material_state>(material.entity())->material_bind_group;
+            const auto material_bind_group = reg.get<material_state>(material.get_entity())->material_bind_group;
             render_pass_encoder.SetBindGroup(bind_group_layouts_data::material::group, material_bind_group);
         }
-        auto [geometry_data, geometry_state] = reg.get<mesh_data, mesh_state>(data->mesh.entity());
+        auto [geometry_data, geometry_state] = reg.get<mesh_data, mesh_state>(data->mesh.get_entity());
         render_pass_encoder.SetVertexBuffer(0, geometry_state->vertex_buffer);
         render_pass_encoder.SetBindGroup(bind_group_layouts_data::object::group, state->object_bind_group);
         if(geometry_state->index_buffer) {
@@ -155,7 +155,7 @@ void render_system::fix_camera_aspect(tree_context &ctx, ecs_registry &reg, enti
 void render_system::validate_rendered_mesh(ecs_registry &reg, entity en) {
     assert(!reg.get<rendered_mesh>(en)->mesh.is_null()
            && "rendered_mesh without mesh_data");
-    assert(mesh_subsystem::has_mesh(reg, reg.get<rendered_mesh>(en)->mesh.entity())
+    assert(mesh_subsystem::has_mesh(reg, reg.get<rendered_mesh>(en)->mesh.get_entity())
            && "rendered_mesh points to entity without a mesh");
     assert(!reg.get<rendered_mesh>(en)->mat.is_null()
            && "rendered_mesh without material");

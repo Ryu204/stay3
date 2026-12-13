@@ -55,9 +55,9 @@ public:
         m_world->update(delta);
 
         for(const auto &id: m_world->bodies_with_changed_state()) {
-            auto en = m_world->entity(id);
+            auto en = m_world->entity_of(id);
             reg.emplace<no_update_physics_state>(en);
-            set_global_transform(ctx, en, m_world->transform(id));
+            set_global_transform(ctx, en, m_world->transform_of(id));
         }
         reg.destroy_all<no_update_physics_state>();
     }

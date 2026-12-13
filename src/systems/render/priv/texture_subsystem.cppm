@@ -32,7 +32,7 @@ public:
         auto &queue = this->m_context->queue;
 
         const auto cmd_write = [&queue, &reg, m_context = this->m_context](const texture_2d::command_write &cmd) {
-            auto [data, state] = reg.get<texture_2d, texture_2d_state>(cmd.target.entity());
+            auto [data, state] = reg.get<texture_2d, texture_2d_state>(cmd.target.get_entity());
             assert(!cmd.data.empty() && "No data to write to texture");
             assert(cmd.origin.x < data->size().x && cmd.origin.y < data->size().y && "Origin exceeds texture dimension");
             assert(

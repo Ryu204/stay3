@@ -18,7 +18,7 @@ export struct text {
     static constexpr font::size_type default_size{30};
     std::u8string content;
     font::size_type size{default_size};
-    component_ref<font> font;
+    component_ref<font> text_font;
     align alignment{align::center};
 };
 } // namespace st

@@ -13,8 +13,8 @@ struct show_atlas {
         reg.emplace<font>(en1, "./assets/stay3/fonts/Roboto-Regular.ttf");
         reg.emplace<font>(en2, "./assets/fonts/Tagesschrift-Regular.ttf");
 
-        auto txt = reg.emplace<text>(en1, text{.content = u8"the quick brown dog jump over the lazy fox", .font = en1});
-        reg.emplace<text>(en2, text{.content = u8"BRAVO\tT. W. O", .size = 64, .font = en2});
+        auto txt = reg.emplace<text>(en1, text{.content = u8"the quick brown dog jump over the lazy fox", .text_font = en1});
+        reg.emplace<text>(en2, text{.content = u8"BRAVO\tT. W. O", .size = 64, .text_font = en2});
         reg.emplace<mut<transform>>(en2)->translate(vec_down + vec_forward);
 
         auto camera_en = root.entities().create();

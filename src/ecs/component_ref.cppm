@@ -37,7 +37,7 @@ public:
         assert(!m_entity.is_null() && "Null component reference");
         return reg.get<add_mut_t<comps>>(m_entity);
     }
-    [[nodiscard]] entity entity() const {
+    [[nodiscard]] entity get_entity() const {
         return m_entity;
     }
     [[nodiscard]] bool is_null() const {

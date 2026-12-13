@@ -19,7 +19,7 @@ set(TINT_ENABLE_IR_DUMPING OFF)
 set(TINT_BUILD_TESTS OFF)
 add_subdirectory(dawn)
 
-# TODO: module 
+# TODO: glm module is not ready (Dec 2026). Update when they has better module support
 add_subdirectory(glm)
 target_compile_definitions(
     glm
@@ -28,7 +28,7 @@ target_compile_definitions(
     PUBLIC GLM_FORCE_LEFT_HANDED
 )
 
-# TODO: entt has module yay!
+# TODO: entt module is in the same state as glm
 add_subdirectory(entt)
 target_compile_definitions(
     EnTT INTERFACE

@@ -1,9 +1,5 @@
 module;
 
-#include <cassert>
-#define STB_RECT_PACK_IMPLEMENTATION
-#include <stb/stb_rect_pack.h>
-
 export module stay3.system.text.priv:font_atlas;
 
 import std;
@@ -14,47 +10,28 @@ import stay3.ecs;
 import stay3.core;
 
 export namespace st {
+
 struct glyph_info {
     rect<unsigned int> texture_rect;
     glyph_metrics metrics;
 };
+
 class rect_packer {
 public:
-    constexpr rect_packer(unsigned int padding)
-        : padding{padding} {};
-    void set_size(const vec2u &size) {
-        assert(size.x > 0 && size.y > 0);
-        nodes.resize(size.x);
-        stbrp_init_target(&context, static_cast<int>(size.x), static_cast<int>(size.y), nodes.data(), static_cast<int>(nodes.size()));
-        current_size = size;
-    }
-    [[nodiscard]] const vec2u &size() const {
-        return current_size;
-    }
-    [[nodiscard]] std::optional<rect<unsigned int>> pack(const vec2u &new_rect) {
-        stbrp_rect stbrect{
-            .w = static_cast<int>((padding * 2) + new_rect.x),
-            .h = static_cast<int>((padding * 2) + new_rect.y),
-            .was_packed = 0,
-        };
-        const auto result = stbrp_pack_rects(
-            &context,
-            &stbrect,
-            1);
-        if(result != 1) {
-            return std::nullopt;
-        }
-        return rect<unsigned int>{
-            .position = {stbrect.x + padding, stbrect.y + padding},
-            .size = new_rect,
-        };
-    }
+    rect_packer(unsigned int padding);
+    ~rect_packer();
+    rect_packer(rect_packer &&) noexcept;
+    rect_packer(const rect_packer &) noexcept = delete;
+    rect_packer &operator=(rect_packer &&) noexcept;
+    rect_packer &operator=(const rect_packer &) noexcept = delete;
+
+    void set_size(const vec2u &size);
+    [[nodiscard]] const vec2u &size() const;
+    [[nodiscard]] std::optional<rect<unsigned int>> pack(const vec2u &new_rect);
 
 private:
-    unsigned int padding;
-    vec2u current_size;
-    std::vector<stbrp_node> nodes;
-    stbrp_context context;
+    struct impl;
+    impl *m_impl;
 };
 
 struct font_atlas {

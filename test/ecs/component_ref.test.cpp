@@ -20,7 +20,7 @@ TEST_CASE("component_ref constructor") {
     auto entity = registry.create();
     component_ref<test_component> ref_entity{entity};
 
-    REQUIRE(ref_entity.entity() == entity);
+    REQUIRE(ref_entity.get_entity() == entity);
     REQUIRE_FALSE(ref_entity.is_null());
 }
 
@@ -32,7 +32,7 @@ TEST_CASE("assignment") {
     component_ref<test_component> ref{};
     ref = entity;
 
-    REQUIRE(ref.entity() == entity);
+    REQUIRE(ref.get_entity() == entity);
 }
 
 TEST_CASE("retrieval") {

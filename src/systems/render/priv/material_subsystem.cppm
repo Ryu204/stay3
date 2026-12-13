@@ -57,7 +57,7 @@ private:
         auto [state, data] = reg.get<mut<material_state>, material>(en);
         const auto texture_entity = data->texture.is_null()
                                         ? *reg.view<default_texture_tag>().begin()
-                                        : data->texture.entity();
+                                        : data->texture.get_entity();
         const auto sampler_entity = *reg.view<default_sampler_tag>().begin();
         const auto &texture_view = reg.get<texture_2d_state>(texture_entity)->view;
         const auto &wgpu_sampler = reg.get<sampler>(sampler_entity)->sampler;

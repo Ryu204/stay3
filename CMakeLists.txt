@@ -125,10 +125,13 @@ target_sources(stay3
 
     src/node/node.cpp
 
+    src/ecs/entity.cpp
+
     src/systems/transform/global_transform.cpp
     src/systems/render/priv/init_result.cpp
     src/systems/render/priv/pipeline.cpp
     src/systems/render/render_system.cpp
+    src/systems/text/priv/font_atlas.cpp
 )
 
 # Especially webgpu, that shit probably changed A LOT
@@ -163,6 +166,9 @@ endif()
 if(stay3_BUILD_TESTS)
     add_subdirectory(test)
     set_target_properties(stay3 PROPERTIES COMPILE_WARNING_AS_ERROR ON)
+    if(CMAKE_CXX_COMPILER_ID MATCHES GNU)
+        target_compile_options(stay3 PRIVATE -Wno-expose-global-module-tu-local)
+    endif()
 endif()
 
 if(stay3_BUILD_EXAMPLES)

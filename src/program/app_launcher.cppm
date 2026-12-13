@@ -14,10 +14,6 @@ public:
     app_launcher(const app_config &config = {})
         : m_exit_main{config.web.exit_main}, m_app{std::make_unique<struct app>(config)} {}
 
-    app &app() {
-        return *m_app;
-    }
-
     system_manager<tree_context> &systems() {
         return m_app->systems();
     }
