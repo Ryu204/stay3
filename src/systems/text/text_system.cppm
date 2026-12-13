@@ -65,7 +65,7 @@ private:
         reg.on<comp_event::destroy, font_state>().connect<+[](ecs_registry &reg, entity en) {
             auto state = reg.get<font_state>(en);
             for(auto &&[holder, comp_ref]: state->atlas_holders) {
-                reg.destroy_if_exist(comp_ref.entity());
+                reg.destroy_if_exist(comp_ref.get_entity());
             }
         }>();
     }
@@ -84,8 +84,8 @@ private:
 
     static void initialize_rendered_mesh(ecs_registry &reg, entity en) {
         auto txt = reg.get<text>(en);
-        auto text_font = txt->font;
-        auto atlas_en = reg.get<font_state>(text_font.entity())->atlas_holders.at(txt->size).entity();
+        auto text_font = txt->text_font;
+        auto atlas_en = reg.get<font_state>(text_font.get_entity())->atlas_holders.at(txt->size).get_entity();
         reg.emplace<rendered_mesh>(
             en,
             rendered_mesh{
@@ -96,9 +96,9 @@ private:
 
     static void build_text_geometry(tree_context &ctx, ecs_registry &reg, entity text_entity) {
         auto [txt, mesh] = reg.get<text, mut<mesh_data>>(text_entity);
-        auto [fnt_data, fnt_state] = reg.get<mut<font>, mut<font_state>>(txt->font.entity());
+        auto [fnt_data, fnt_state] = reg.get<mut<font>, mut<font_state>>(txt->text_font.get_entity());
         if(!fnt_state->atlas_holders.contains(txt->size)) {
-            auto new_atlas_holder = create_font_atlas(ctx, txt->font.entity());
+            auto new_atlas_holder = create_font_atlas(ctx, txt->text_font.get_entity());
             fnt_state->atlas_holders.emplace(txt->size, new_atlas_holder);
         }
         auto atlas_holder = fnt_state->atlas_holders.at(txt->size);
@@ -176,7 +176,7 @@ private:
             throw graphics_error{"Font atlas could not fit all glyphs inside texture"};
         }
         ctx.vars().get<texture_2d::commands>().emplace(texture_2d::command_write{
-            .target = texture.entity(),
+            .target = texture.get_entity(),
             .data = std::move(glyph_data.bitmap),
             .origin = new_rect->position,
             .size = new_rect->size,

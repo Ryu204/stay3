@@ -201,8 +201,8 @@ public:
             }
         }
         for(const auto &contact: m_contact_listener.removed_contacts) {
-            auto en1 = entity(contact.GetBody1ID());
-            auto en2 = entity(contact.GetBody2ID());
+            auto en1 = entity_of(contact.GetBody1ID());
+            auto en2 = entity_of(contact.GetBody2ID());
             m_contact_listener.add_collision_exit(en1, en2);
         }
     }
@@ -259,7 +259,7 @@ public:
         return convert(interface.GetAngularVelocity(id));
     }
 
-    [[nodiscard]] transform transform(const body_id &id) const {
+    [[nodiscard]] transform transform_of(const body_id &id) const {
         const auto raw_tf = m_physics_system.GetBodyInterface().GetWorldTransform(id);
         return {convert(raw_tf.GetTranslation()), convert(raw_tf.GetQuaternion())};
     }
@@ -296,7 +296,7 @@ public:
             .SetPositionAndRotation(id, convert(position), convert(orientation).Normalized(), JPH::EActivation::Activate);
     }
 
-    [[nodiscard]] entity entity(const body_id &id) const {
+    [[nodiscard]] entity entity_of(const body_id &id) const {
         const auto number = static_cast<std::uint32_t>(m_physics_system.GetBodyInterface().GetUserData(id));
         return entity::from_numeric(number);
     }
@@ -318,6 +318,7 @@ private:
             return JPH::EMotionType::Kinematic;
         default:
             assert(false && "Invalid value");
+            throw error{"Invalid value"};
         }
     }
     JPH::PhysicsSystem m_physics_system;

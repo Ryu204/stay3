@@ -80,9 +80,7 @@ public:
         if(vertices == nullptr || vertex_count <= 0 || indices == nullptr || index_count <= 0) {
             return m_empty_batch;
         }
-        auto *mesh_wrapper = new class mesh_entity_wrapper {
-            m_tree_context.get().ecs()
-        };
+        auto *mesh_wrapper = new mesh_entity_wrapper{m_tree_context.get().ecs()};
         auto mesh_entity = mesh_wrapper->get_entity();
         auto &reg = m_tree_context.get().ecs();
         std::span<const Vertex> vertices_span{vertices, static_cast<std::size_t>(vertex_count)};
@@ -144,11 +142,8 @@ public:
     }
 
 private:
-    node &node() {
-        return m_tree_context.get().root();
-    }
     entity new_entity() {
-        return node().entities().create();
+        return m_tree_context.get().root().entities().create();
     }
     entity create_material(const vec4f &color) {
         const auto key = hash(color);

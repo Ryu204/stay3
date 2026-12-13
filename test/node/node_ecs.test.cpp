@@ -39,10 +39,10 @@ TEST_CASE("Entity to node mapping") {
 }
 
 struct event_listener {
-    node *node{};
+    node *this_node{};
     entity en;
     void on_event(class node &node, entity en) {
-        this->node = &node;
+        this->this_node = &node;
         this->en = en;
     }
 };
@@ -56,17 +56,17 @@ TEST_CASE("Entities event") {
         context.on_entity_created().connect<&event_listener::on_event>(lis);
         auto en = root.entities().create();
         REQUIRE(lis.en == en);
-        REQUIRE(lis.node == &root);
+        REQUIRE(lis.this_node == &root);
 
         auto &child = root.add_child();
         en = child.entities().create();
         REQUIRE(lis.en == en);
-        REQUIRE(lis.node == (&child));
+        REQUIRE(lis.this_node == (&child));
 
         context.on_entity_created().disconnect<&event_listener::on_event>(lis);
         en = child.entities().create();
         REQUIRE(lis.en != en);
-        REQUIRE(lis.node == (&child));
+        REQUIRE(lis.this_node == (&child));
     }
 
     SECTION("Destroy event") {
@@ -74,26 +74,26 @@ TEST_CASE("Entities event") {
         auto en = root.entities().create();
         root.entities().destroy(0);
         REQUIRE(lis.en == en);
-        REQUIRE(lis.node == &root);
+        REQUIRE(lis.this_node == &root);
 
         auto &child = root.add_child();
         en = child.entities().create();
         child.entities().destroy(0);
         REQUIRE(lis.en == en);
-        REQUIRE(lis.node == (&child));
+        REQUIRE(lis.this_node == (&child));
 
         context.on_entity_destroyed().disconnect<&event_listener::on_event>(lis);
         en = child.entities().create();
         child.entities().destroy(0);
         REQUIRE(lis.en != en);
-        REQUIRE(lis.node == (&child));
+        REQUIRE(lis.this_node == (&child));
 
         SECTION("Destroy from registry") {
             context.on_entity_destroyed().connect<&event_listener::on_event>(lis);
             en = child.entities().create();
             context.ecs().destroy(en);
             REQUIRE(lis.en == en);
-            REQUIRE(lis.node == &child);
+            REQUIRE(lis.this_node == &child);
         }
     }
 }
