@@ -15,14 +15,14 @@ jobs:
         shell: bash
 
     strategy:
+      fail-fast: false
       matrix:
         platform: 
-          - { name: Ubuntu with Clang, os: ubuntu-latest, pkg: clang, compiler: clang++, version: 19 }
-          - { name: Windows with Clang, os: windows-latest, compiler: clang++, version: 19 }
+          - { name: Ubuntu with Clang, os: ubuntu-latest, compiler: clang++, version: 23 }
+          - { name: Windows with Clang, os: windows-latest, compiler: clang++, version: 23 }
           # MSVC does not compile EnTT with module yet. Ref: https://github.com/skypjack/entt/issues/1216
           # - { name: Windows with MSVC, os: windows-latest }
-          # I do not know how to build with gcc yet
-          # - { name: Ubuntu with gcc, os: ubuntu-latest, pkg: g++, compiler: g++, version: 14 }
+          - { name: Ubuntu with gcc, os: ubuntu-latest, pkg: g++, compiler: g++, version: 14 }
         buildType: ["Debug", "Release"]
 
     name: ${{ matrix.platform.name }} - ${{ matrix.buildType }}
@@ -48,34 +48,18 @@ jobs:
         if: contains(matrix.platform.name, 'MSVC')
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install LLVM and Clang (Windows)
-        if: contains(matrix.platform.name, 'Windows with Clang')
-        uses: KyleMayes/install-llvm-action@v2.0.6
+      - name: Install Clang
+        if: contains(matrix.platform.name, 'Clang')
+        uses: egor-tensin/setup-clang@v2
         with:
           version: ${{ matrix.platform.version }}
-          directory: ${{ runner.temp }}/llvm
-
-      - name: Setup Clang environment (Windows)
-        if: contains(matrix.platform.name, 'Windows with Clang')
-        run: |
-          echo "CXX=clang++" >> "$GITHUB_ENV"
-          echo "PATH=${{ runner.temp }}/llvm/bin:$PATH" >> "$GITHUB_ENV"
-
-      - name: Install compiler (Linux)
-        if: contains(matrix.platform.name, 'ubuntu')
-        run: |
-          sudo apt update
-          sudo apt install -y ${{ matrix.platform.pkg }}-${{ matrix.platform.version }}
-          echo "CXX=${{ matrix.platform.compiler }}-${{ matrix.platform.version }}" >> "$GITHUB_ENV"
-
-      - name: Setup Clang scan deps (Linux)
-        if: contains(matrix.platform.name, 'Ubuntu with Clang')
-        run: sudo apt install -y clang-tools-${{ matrix.platform.version }}
+          platform: x64
 
       - name: Configure
         run: |
-          git submodule update --init --remote
-          cmake -S . -B build -Dstay3_BUILD_TESTS=ON -Dstay3_BUILD_EXAMPLES=ON -DCMAKE_BUILD_TYPE=${{ matrix.buildType }}
+          echo "CXX=${{ matrix.platform.compiler }}" >> "$GITHUB_ENV"
+          git submodule update --init
+          cmake --preset=dev -B build -DCMAKE_BUILD_TYPE=${{ matrix.buildType }}
 
       - name: Build
         run: cmake --build build -j
@@ -87,10 +71,6 @@ jobs:
           sleep 5
           fluxbox > /dev/null 2>&1 &
           sleep 5
-
-      - name: Copy DLL files (Windows)
-        if: contains(matrix.platform.name, 'windows')
-        run: cp build/extern/dawn/webgpu_dawn.dll build/test/
 
       - name: Test
         run: ctest --test-dir build/test --output-on-failure
