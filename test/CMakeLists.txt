@@ -42,6 +42,7 @@ function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
         target_link_options(${TEST_NAME} PRIVATE
             --shell-file ${TEST_SHELL_FILE}
             -sEXIT_RUNTIME=1
+            -sASSERTIONS=2
         )
         add_test(NAME ${TEST_NAME} COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/web/index.js -d ${CMAKE_CURRENT_BINARY_DIR} -i ${TEST_NAME}.html ${ARGS})
     else()

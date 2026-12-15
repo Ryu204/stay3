@@ -135,32 +135,50 @@ target_sources(stay3
 )
 
 # Especially webgpu, that shit probably changed A LOT
+# TODO: modularize into different functionalities instead of monolithic
 target_link_libraries(
     stay3 PRIVATE
-    glfw
-    webgpu_glfw
-    glm::glm
     EnTT::EnTT
-    stb
     freetype
+    glfw
+    glm::glm
     mcpp::unique-any
+    stb
 )
-# TODO: Public link is unfortunate, but currently this is the only way for consumer
-# to import the root module (compile options mismatch problem). See:
-# https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
 target_link_libraries(
     stay3 PUBLIC
+    # TODO: Public link is unfortunate, but currently this is the only way for consumer
+    # to import the root module (compile options mismatch problem). See:
+    # https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
     Jolt::Jolt
 )
 
 # TODO: Verify these flags still holds relevant
 if(EMSCRIPTEN)
-    target_compile_options(stay3 PUBLIC -fwasm-exceptions)
-    target_link_options(stay3 PUBLIC -fwasm-exceptions -sJSPI -sALLOW_MEMORY_GROWTH)
-    target_link_options(stay3 PRIVATE -sUSE_GLFW=3)
+    if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
+        message("Hello world")
+        message(
+            FATAL_ERROR "Emscripten does not set CMAKE_CXX_STDLIB_MODULES_JSON (bug)."
+            "It should be fixed soon TM.For now, we should define dummy CMAKE_CXX_MODULE_STD."
+        )
+    endif()
+    target_compile_options(stay3 PRIVATE -fwasm-exceptions -flto)
+    target_link_options(stay3 PRIVATE
+        # Neccessary
+        # None that is PRIVATE so far
+        # Performance
+        -flto --closure 2
+    )
+    # Options that have to be public otherwise the build or runtime will fail
+    # Last checked: version 7.0.5
+    target_link_options(stay3 PUBLIC
+        -sALLOW_MEMORY_GROWTH
+        -fwasm-exceptions
+        -sJSPI
+    )
     target_link_libraries(stay3 PRIVATE dawn::emdawnwebgpu_cpp)
 else()
-    target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn)
+    target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn webgpu_glfw)
 endif()
 
 if(stay3_BUILD_TESTS)

@@ -47,6 +47,17 @@
                 "CMAKE_C_COMPILER": "gcc",
                 "CMAKE_CXX_COMPILER": "g++"
             }
+        },
+        {
+            "$comment": "This preset should be used via 'emcmake cmake' instead of 'cmake'.",
+            "name": "emscripten",
+            "inherits": [
+                "dev"
+            ],
+            "binaryDir": "build/em",
+            "cacheVariables": {
+                "CMAKE_CXX_MODULE_STD": "TODO: This is a work around to make emscripten 7.0.5 define CMAKE_CXX_STDLIB_MODULE_JSON"
+            }
         }
     ]
 }

@@ -1,14 +1,13 @@
 # ================================================================ glfw
 if(NOT EMSCRIPTEN)
-    add_subdirectory(glfw)
+    add_subdirectory(glfw EXCLUDE_FROM_ALL SYSTEM)
 else()
     add_library(glfw INTERFACE)
-    # TODO: Check current way of using GLFW on WebGPU emscripten
     target_link_options(glfw INTERFACE -sUSE_GLFW=3)
 endif()
 
 # ================================================================ unique-any
-add_subdirectory(unique-any)
+add_subdirectory(unique-any EXCLUDE_FROM_ALL SYSTEM)
 
 # ================================================================ dawn
 if(WIN32)
@@ -32,11 +31,11 @@ set(TINT_BUILD_CMD_TOOLS OFF)
 set(TINT_BUILD_SPV_READER OFF)
 set(TINT_ENABLE_IR_DUMPING OFF)
 set(TINT_BUILD_TESTS OFF)
-add_subdirectory(dawn)
+add_subdirectory(dawn EXCLUDE_FROM_ALL SYSTEM)
 
 # ================================================================ glm
 # TODO: glm module is not ready (Dec 2026). Update when they has better module support
-add_subdirectory(glm)
+add_subdirectory(glm EXCLUDE_FROM_ALL SYSTEM)
 target_compile_definitions(
     glm
     PUBLIC GLM_ENABLE_EXPERIMENTAL
@@ -46,17 +45,17 @@ target_compile_definitions(
 
 # ================================================================ entt
 # TODO: entt module is in the same state as glm
-add_subdirectory(entt)
+add_subdirectory(entt EXCLUDE_FROM_ALL SYSTEM)
 target_compile_definitions(
     EnTT INTERFACE
     ENTT_NOEXCEPTION
 )
 
 # ================================================================ stb
-add_subdirectory(stb)
+add_subdirectory(stb EXCLUDE_FROM_ALL SYSTEM)
 
 # ================================================================ freetype
-add_subdirectory(freetype)
+add_subdirectory(freetype EXCLUDE_FROM_ALL SYSTEM)
 
 # ================================================================ JoltPhysics
 # We cannot link RTTI target to non RTTI target it seems
@@ -66,7 +65,7 @@ set(CPP_EXCEPTION_ENABLED OFF)
 set(ENABLE_OBJECT_STREAM OFF)
 set(CROSS_PLATFORM_DETERMINISTIC ON)
 set(DEBUG_RENDERER_IN_DISTRIBUTION ON)
-add_subdirectory(JoltPhysics/Build)
+add_subdirectory(JoltPhysics/Build EXCLUDE_FROM_ALL SYSTEM)
 
 # ================================================================ emscripten
 # TODO: Check this, carefully
