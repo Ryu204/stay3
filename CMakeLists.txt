@@ -9,13 +9,6 @@ add_subdirectory(extern)
 
 add_library(stay3)
 
-set_target_properties(
-    stay3 PROPERTIES
-    CXX_STANDARD 26
-    CXX_STANDARD_REQUIRED ON
-    CXX_EXTENSIONS OFF
-)
-
 target_sources(stay3
     PUBLIC FILE_SET my_modules_source TYPE CXX_MODULES FILES
 
@@ -133,6 +126,8 @@ target_sources(stay3
     src/systems/render/render_system.cpp
     src/systems/text/priv/font_atlas.cpp
 )
+
+target_compile_features(stay3 PRIVATE cxx_std_26)
 
 # Especially webgpu, that shit probably changed A LOT
 # TODO: modularize into different functionalities instead of monolithic
