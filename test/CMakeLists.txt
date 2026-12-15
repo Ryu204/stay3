@@ -1,30 +1,43 @@
-cmake_minimum_required(VERSION 3.31)
+cmake_minimum_required(VERSION 4.5)
 
 project(stay3-test LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
 include(FetchContent)
-
 FetchContent_Declare(
     Catch2
     GIT_REPOSITORY https://github.com/catchorg/Catch2.git
     GIT_TAG v3.16.1
     GIT_SHALLOW TRUE
 )
-
 FetchContent_MakeAvailable(Catch2)
 
 include(CTest)
 
 add_library(test-helper)
-target_link_libraries(test-helper PRIVATE stay3 Catch2::Catch2)
 target_sources(test-helper
     PUBLIC FILE_SET my_modules_source TYPE CXX_MODULES FILES
     core/test_helper.cppm
 )
+target_compile_features(test-helper PUBLIC cxx_std_23)
+target_link_libraries(test-helper PRIVATE stay3 Catch2::Catch2)
+
+function(add_test_assets_copy_target)
+    set(assets_src "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    set(assets_dst "$<TARGET_FILE_DIR:test-helper>/assets")
+    set(assets_stamp "${CMAKE_CURRENT_BINARY_DIR}/test-assets.stamp")
+
+    file(GLOB_RECURSE assets_files CONFIGURE_DEPENDS "${assets_src}/*")
+
+    add_custom_command(
+        OUTPUT "${assets_stamp}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory_if_newer "${assets_src}" "${assets_dst}"
+        COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
+        DEPENDS test-helper ${assets_files}
+        COMMENT "Copying test assets to ${assets_dst}"
+    )
+    add_custom_target(copy-test-assets ALL DEPENDS "${assets_stamp}")
+endfunction()
+add_test_assets_copy_target()
 
 function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
     add_executable(${TEST_NAME} ${SOURCE_FILE})
