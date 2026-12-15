@@ -71,6 +71,12 @@ jobs:
         with:
           version: ${{ matrix.platform.version }}
           platform: x64
+      
+      - name: Install linker (Linux)
+        if: contains(matrix.platform.os, 'ubuntu')
+        uses: rui314/setup-mold@v1
+        with:
+          make-default: true
 
       - name: Configure
         run: |
