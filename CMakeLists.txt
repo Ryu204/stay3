@@ -155,9 +155,10 @@ target_sources(stay3
     src/systems/text/priv/font_atlas.cpp
 )
 
+set_target_properties(stay3
+    PROPERTIES CXX_EXTENSIONS OFF
+)
 target_compile_features(stay3 PRIVATE cxx_std_26)
-
-# Especially webgpu, that shit probably changed A LOT
 # TODO: modularize into different functionalities instead of monolithic
 target_link_libraries(
     stay3 PRIVATE
@@ -175,11 +176,32 @@ target_link_libraries(
     # https://gitlab.kitware.com/cmake/cmake/-/work_items/28378
     Jolt::Jolt
 )
-# Targets linked to Jolt must compile with same instruction-related flags (avx, bmi,...)
-target_link_libraries(stay3 PUBLIC Jolt)
+function(copy_ipo_options from to)
+    set(props INTERPROCEDURAL_OPTIMIZATION)
+
+    if(CMAKE_CONFIGURATION_TYPES)
+        set(configs ${CMAKE_CONFIGURATION_TYPES})
+    elseif(CMAKE_BUILD_TYPE)
+        set(configs "${CMAKE_BUILD_TYPE}")
+    endif()
+
+    foreach(config IN LISTS configs)
+        string(TOUPPER "${config}" config)
+        list(APPEND props "INTERPROCEDURAL_OPTIMIZATION_${config}")
+    endforeach()
+
+    foreach(prop IN LISTS props)
+        get_property(is_set TARGET "${from}" PROPERTY "${prop}" SET)
+        if(is_set)
+            get_property(value TARGET "${from}" PROPERTY "${prop}")
+            set_property(TARGET "${to}" PROPERTY "${prop}" "${value}")
+        endif()
+    endforeach()
+endfunction()
+copy_ipo_options(Jolt::Jolt stay3)
+
 if(EMSCRIPTEN)
     if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
-        message("Hello world")
         message(
             FATAL_ERROR "Emscripten does not set CMAKE_CXX_STDLIB_MODULES_JSON (bug)."
             "It should be fixed soon TM.For now, we should define dummy CMAKE_CXX_MODULE_STD."

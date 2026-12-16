@@ -160,7 +160,7 @@ wgpu::Surface glfw_window::create_wgpu_surface(const wgpu::Instance &instance) {
     wgpu::SurfaceDescriptor surfaceDesc = {};
     surfaceDesc.nextInChain = &canvasDesc;
     return instance.CreateSurface(&surfaceDesc);
-#elif
+#else
     return wgpu::glfw::CreateSurfaceForWindow(instance, m_window);
 #endif
 }
