@@ -18,12 +18,12 @@ jobs:
       fail-fast: false
       matrix:
         platform: 
-          - { name: Ubuntu with Clang, os: ubuntu-latest, compiler: clang++, version: 23 }
-          - { name: Windows with Clang, os: windows-latest, compiler: clang++, version: 23 }
+          - { name: Ubuntu with Clang, os: ubuntu-latest, preset: clang, version: 23 }
+          - { name: Windows with Clang, os: windows-latest, preset: clang, version: 23 }
           # MSVC does not support C++26 yet, pending
           # - { name: Windows with MSVC }
-          - { name: Windows with gcc, os: windows-latest, compiler: g++, version: 16.2.0 }
-          - { name: Ubuntu with gcc, os: ubuntu-latest, compiler: g++, version: 16 }
+          - { name: Windows with gcc, os: windows-latest, preset: gcc, version: 16.2.0 }
+          - { name: Ubuntu with gcc, os: ubuntu-latest, preset: gcc, version: 16 }
           # Not supported for now
           # - { name: MacOS with Clang }
         buildType: ["Debug", "Release"]
@@ -35,7 +35,7 @@ jobs:
     steps:
 
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       
       - name: Install build dependencies (Linux)
         if: contains(matrix.platform.os, 'ubuntu')
@@ -44,8 +44,6 @@ jobs:
           sudo apt-get install -y libxi-dev libxrandr-dev libxinerama-dev libxcursor-dev \
                                   mesa-common-dev libx11-xcb-dev pkg-config nodejs npm \
                                   libwayland-dev libxkbcommon-dev xorg-dev xvfb fluxbox
-      - name: Install Ninja
-        uses: seanmiddleditch/gha-setup-ninja@master
 
       - name: Install MSVC (Windows)
         if: contains(matrix.platform.name, 'MSVC')
@@ -72,17 +70,10 @@ jobs:
           version: ${{ matrix.platform.version }}
           platform: x64
       
-      - name: Install linker (Linux)
-        if: contains(matrix.platform.os, 'ubuntu')
-        uses: rui314/setup-mold@v1
-        with:
-          make-default: true
-
       - name: Configure
         run: |
-          echo "CXX=${{ matrix.platform.compiler }}" >> "$GITHUB_ENV"
           git submodule update --init
-          cmake --preset=dev -B build -DCMAKE_BUILD_TYPE=${{ matrix.buildType }}
+          cmake --preset=${{ matrix.platform.preset }} -B build -DCMAKE_BUILD_TYPE=${{ matrix.buildType }}
 
       - name: Build
         run: cmake --build build -j

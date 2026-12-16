@@ -10,6 +10,13 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(Catch2)
+# It seems Catch with C++ 14 does not support string_view properly
+# https://github.com/catchorg/Catch2/issues/2046
+target_compile_features(Catch2::Catch2 PRIVATE cxx_std_17)
+target_compile_features(Catch2::Catch2WithMain PRIVATE cxx_std_17)
+if(EMSCRIPTEN)
+    target_compile_options(Catch2::Catch2 PUBLIC -fwasm-exceptions)
+endif()
 
 include(CTest)
 
@@ -23,18 +30,48 @@ target_link_libraries(test-helper PRIVATE stay3 Catch2::Catch2)
 
 function(add_test_assets_copy_target)
     set(assets_src "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-    set(assets_dst "$<TARGET_FILE_DIR:test-helper>/assets")
+    set(dst_dir "$<TARGET_FILE_DIR:test-helper>")
     set(assets_stamp "${CMAKE_CURRENT_BINARY_DIR}/test-assets.stamp")
 
     file(GLOB_RECURSE assets_files CONFIGURE_DEPENDS "${assets_src}/*")
 
-    add_custom_command(
-        OUTPUT "${assets_stamp}"
-        COMMAND "${CMAKE_COMMAND}" -E copy_directory_if_newer "${assets_src}" "${assets_dst}"
-        COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
-        DEPENDS test-helper ${assets_files}
-        COMMENT "Copying test assets to ${assets_dst}"
-    )
+    if(EMSCRIPTEN)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+        if(NOT EMSCRIPTEN_ROOT_PATH)
+            message(FATAL_ERROR "EMSCRIPTEN_ROOT_PATH is not defined")
+        endif()
+
+        set(file_packager
+            "${EMSCRIPTEN_ROOT_PATH}/tools/file_packager.py"
+        )
+
+        if(NOT EXISTS "${file_packager}")
+            message(FATAL_ERROR "Emscripten file_packager.py not found")
+        endif()
+
+        add_custom_command(
+            OUTPUT "${assets_stamp}"
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${dst_dir}"
+            COMMAND "${Python3_EXECUTABLE}" "${file_packager}"
+            "${dst_dir}/assets.data"
+            --preload "${assets_src}@/assets"
+            "--js-output=${dst_dir}/assets.js"
+            "--quiet"
+            COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
+            DEPENDS test-helper ${assets_files} "${file_packager}"
+            COMMENT "Packaging test assets for Emscripten"
+        )
+    else()
+        add_custom_command(
+            OUTPUT "${assets_stamp}"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory_if_newer "${assets_src}" "${dst_dir}/assets"
+            COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
+            DEPENDS test-helper ${assets_files}
+            COMMENT "Copying test assets to ${dst_dir}/assets"
+        )
+    endif()
+
     add_custom_target(copy-test-assets ALL DEPENDS "${assets_stamp}")
 endfunction()
 add_test_assets_copy_target()
@@ -42,6 +79,11 @@ add_test_assets_copy_target()
 function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
     add_executable(${TEST_NAME} ${SOURCE_FILE})
     target_link_libraries(${TEST_NAME} PRIVATE stay3 test-helper ${LIBS})
+    target_compile_features(${TEST_NAME} PRIVATE cxx_std_26)
+    set_target_properties(${TEST_NAME} PROPERTIES
+        CXX_EXTENSIONS OFF
+        COMPILE_WARNING_AS_ERROR ON
+    )
 
     if(MSVC)
         target_compile_options(${TEST_NAME} PRIVATE /W4)
@@ -54,12 +96,27 @@ function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
         set_target_properties(${TEST_NAME} PROPERTIES SUFFIX ".html" LINK_DEPENDS ${TEST_SHELL_FILE})
         target_link_options(${TEST_NAME} PRIVATE
             --shell-file ${TEST_SHELL_FILE}
+            -sFORCE_FILESYSTEM
             -sEXIT_RUNTIME=1
             -sASSERTIONS=2
         )
         add_test(NAME ${TEST_NAME} COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/web/index.js -d ${CMAKE_CURRENT_BINARY_DIR} -i ${TEST_NAME}.html ${ARGS})
     else()
         add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME} ${ARGS})
+        if(WIN32)
+            add_custom_command(TARGET ${TEST_NAME} POST_BUILD
+                # Copy statically linked shared libs
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:${TEST_NAME}>
+                $<TARGET_FILE_DIR:${TEST_NAME}>
+                # Copy dynamically loaded libs
+                # Note: Dawn only load built dynamic libs if they sit in the same directory 
+                COMMAND xcopy /D /Y /Q /I
+                "$<SHELL_PATH:$<TARGET_FILE_DIR:stay3>>\\*.dll"
+                "$<SHELL_PATH:$<TARGET_FILE_DIR:${TEST_NAME}>>"
+                >nul
+            )
+        endif()
     endif()
 endfunction()
 
