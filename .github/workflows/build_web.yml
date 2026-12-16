@@ -16,7 +16,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Find Chrome on Windows and set CHROME_PATH
+      - name: Find Chrome on Windows and set Chrome path
         shell: pwsh
         run: |
           $paths = @(
@@ -26,7 +26,7 @@ jobs:
           )
           foreach ($p in $paths) {
             if (Test-Path $p) {
-              echo "CHROME_PATH=$p" >> $env:GITHUB_ENV
+              echo "PUPPETEER_EXECUTABLE_PATH=$p" >> $env:GITHUB_ENV
               echo "Found Chrome at $p"
               exit 0
             }
@@ -46,14 +46,14 @@ jobs:
         uses: seanmiddleditch/gha-setup-ninja@master
 
       - name: Install Emscripten
-        uses: mymindstorm/setup-emsdk@v14
+        uses: mymindstorm/setup-emsdk@v16
         with:
-          version: latest
+          version: 7.0.5
 
       - name: Configure CMake with Emscripten
         run: |
-          git submodule update --init --remote
-          emcmake cmake -GNinja --preset=dev -B build -DEMSCRIPTEN_FORCE_COMPILERS=OFF -DCMAKE_BUILD_TYPE=Release
+          git submodule update --init
+          emcmake cmake -GNinja --preset=emscripten -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build web targets
         run: cmake --build build -j4
