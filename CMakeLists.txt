@@ -128,8 +128,6 @@ target_sources(stay3
 )
 
 target_compile_features(stay3 PRIVATE cxx_std_26)
-
-# Especially webgpu, that shit probably changed A LOT
 # TODO: modularize into different functionalities instead of monolithic
 target_link_libraries(
     stay3 PRIVATE
@@ -148,7 +146,6 @@ target_link_libraries(
     Jolt::Jolt
 )
 
-# TODO: Verify these flags still holds relevant
 if(EMSCRIPTEN)
     if(NOT CMAKE_CXX_STDLIB_MODULES_JSON)
         message("Hello world")
