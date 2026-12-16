@@ -16,7 +16,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Find Chrome on Windows and set CHROME_PATH
+      - name: Find Chrome on Windows and set Chrome path
         shell: pwsh
         run: |
           $paths = @(
