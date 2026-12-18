@@ -22,8 +22,8 @@ jobs:
           - { name: Windows with Clang, os: windows-latest, compiler: clang++, version: 23 }
           # MSVC does not support C++26 yet, pending
           # - { name: Windows with MSVC }
-          - { name: Windows with gcc, os: windows-latest, compiler: g++, version: 16.2.0 }
-          - { name: Ubuntu with gcc, os: ubuntu-latest, compiler: g++, version: 16 }
+          - { name: Windows with gcc, os: windows-latest, compiler: g++, version: 16.2.1 }
+          - { name: Ubuntu with gcc, os: ubuntu-latest, compiler: g++, version: 16.2.1 }
           # Not supported for now
           # - { name: MacOS with Clang }
         buildType: ["Debug", "Release"]
