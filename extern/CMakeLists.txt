@@ -65,6 +65,11 @@ set(CPP_EXCEPTION_ENABLED OFF)
 set(ENABLE_OBJECT_STREAM OFF)
 set(CROSS_PLATFORM_DETERMINISTIC ON)
 set(DEBUG_RENDERER_IN_DISTRIBUTION ON)
+if(CMAKE_BUILD_TYPE MATCHES Debug)
+    set(INTERPROCEDURAL_OPTIMIZATION OFF)
+else()
+    set(INTERPROCEDURAL_OPTIMIZATION ON)
+endif()
 add_subdirectory(JoltPhysics/Build EXCLUDE_FROM_ALL SYSTEM)
 
 # ================================================================ emscripten
