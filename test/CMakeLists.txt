@@ -14,6 +14,9 @@ FetchContent_MakeAvailable(Catch2)
 # https://github.com/catchorg/Catch2/issues/2046
 target_compile_features(Catch2::Catch2 PRIVATE cxx_std_17)
 target_compile_features(Catch2::Catch2WithMain PRIVATE cxx_std_17)
+if(EMSCRIPTEN)
+    target_compile_options(Catch2::Catch2 PUBLIC -fwasm-exceptions)
+endif()
 
 include(CTest)
 
@@ -27,18 +30,48 @@ target_link_libraries(test-helper PRIVATE stay3 Catch2::Catch2)
 
 function(add_test_assets_copy_target)
     set(assets_src "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-    set(assets_dst "$<TARGET_FILE_DIR:test-helper>/assets")
+    set(dst_dir "$<TARGET_FILE_DIR:test-helper>")
     set(assets_stamp "${CMAKE_CURRENT_BINARY_DIR}/test-assets.stamp")
 
     file(GLOB_RECURSE assets_files CONFIGURE_DEPENDS "${assets_src}/*")
 
-    add_custom_command(
-        OUTPUT "${assets_stamp}"
-        COMMAND "${CMAKE_COMMAND}" -E copy_directory_if_newer "${assets_src}" "${assets_dst}"
-        COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
-        DEPENDS test-helper ${assets_files}
-        COMMENT "Copying test assets to ${assets_dst}"
-    )
+    if(EMSCRIPTEN)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+        if(NOT EMSCRIPTEN_ROOT_PATH)
+            message(FATAL_ERROR "EMSCRIPTEN_ROOT_PATH is not defined")
+        endif()
+
+        set(file_packager
+            "${EMSCRIPTEN_ROOT_PATH}/tools/file_packager.py"
+        )
+
+        if(NOT EXISTS "${file_packager}")
+            message(FATAL_ERROR "Emscripten file_packager.py not found")
+        endif()
+
+        add_custom_command(
+            OUTPUT "${assets_stamp}"
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${dst_dir}"
+            COMMAND "${Python3_EXECUTABLE}" "${file_packager}"
+            "${dst_dir}/assets.data"
+            --preload "${assets_src}@/assets"
+            "--js-output=${dst_dir}/assets.js"
+            "--quiet"
+            COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
+            DEPENDS test-helper ${assets_files} "${file_packager}"
+            COMMENT "Packaging test assets for Emscripten"
+        )
+    else()
+        add_custom_command(
+            OUTPUT "${assets_stamp}"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory_if_newer "${assets_src}" "${dst_dir}/assets"
+            COMMAND "${CMAKE_COMMAND}" -E touch "${assets_stamp}"
+            DEPENDS test-helper ${assets_files}
+            COMMENT "Copying test assets to ${dst_dir}/assets"
+        )
+    endif()
+
     add_custom_target(copy-test-assets ALL DEPENDS "${assets_stamp}")
 endfunction()
 add_test_assets_copy_target()
@@ -63,6 +96,7 @@ function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
         set_target_properties(${TEST_NAME} PROPERTIES SUFFIX ".html" LINK_DEPENDS ${TEST_SHELL_FILE})
         target_link_options(${TEST_NAME} PRIVATE
             --shell-file ${TEST_SHELL_FILE}
+            -sFORCE_FILESYSTEM
             -sEXIT_RUNTIME=1
             -sASSERTIONS=2
         )
