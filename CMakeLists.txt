@@ -127,6 +127,9 @@ target_sources(stay3
     src/systems/text/priv/font_atlas.cpp
 )
 
+set_target_properties(stay3
+    PROPERTIES CXX_EXTENSIONS OFF
+)
 target_compile_features(stay3 PRIVATE cxx_std_26)
 # TODO: modularize into different functionalities instead of monolithic
 target_link_libraries(

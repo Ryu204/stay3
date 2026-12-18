@@ -10,6 +10,10 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(Catch2)
+# It seems Catch with C++ 14 does not support string_view properly
+# https://github.com/catchorg/Catch2/issues/2046
+target_compile_features(Catch2::Catch2 PRIVATE cxx_std_17)
+target_compile_features(Catch2::Catch2WithMain PRIVATE cxx_std_17)
 
 include(CTest)
 
@@ -42,6 +46,11 @@ add_test_assets_copy_target()
 function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
     add_executable(${TEST_NAME} ${SOURCE_FILE})
     target_link_libraries(${TEST_NAME} PRIVATE stay3 test-helper ${LIBS})
+    target_compile_features(${TEST_NAME} PRIVATE cxx_std_26)
+    set_target_properties(${TEST_NAME} PROPERTIES
+        CXX_EXTENSIONS OFF
+        COMPILE_WARNING_AS_ERROR ON
+    )
 
     if(MSVC)
         target_compile_options(${TEST_NAME} PRIVATE /W4)
