@@ -195,7 +195,7 @@ if(EMSCRIPTEN)
     )
     target_link_libraries(stay3 PRIVATE dawn::emdawnwebgpu_cpp)
 else()
-    target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn webgpu_glfw)
+    target_link_libraries(stay3 PRIVATE dawn::webgpu_dawn webgpu_glfw dawn_native)
 endif()
 
 if(stay3_BUILD_TESTS)
