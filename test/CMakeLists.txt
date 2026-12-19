@@ -103,6 +103,20 @@ function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
         add_test(NAME ${TEST_NAME} COMMAND node ${CMAKE_CURRENT_SOURCE_DIR}/web/index.js -d ${CMAKE_CURRENT_BINARY_DIR} -i ${TEST_NAME}.html ${ARGS})
     else()
         add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME} ${ARGS})
+        if(WIN32)
+            add_custom_command(TARGET ${TEST_NAME} POST_BUILD
+                # Copy statically linked shared libs
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:${TEST_NAME}>
+                $<TARGET_FILE_DIR:${TEST_NAME}>
+                # Copy dynamically loaded libs
+                # Note: Dawn only load built dynamic libs if they sit in the same directory 
+                COMMAND xcopy /D /Y /Q /I
+                "$<SHELL_PATH:$<TARGET_FILE_DIR:stay3>>\\*.dll"
+                "$<SHELL_PATH:$<TARGET_FILE_DIR:${TEST_NAME}>>"
+                >nul
+            )
+        endif()
     endif()
 endfunction()
 
