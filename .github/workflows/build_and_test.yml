@@ -50,11 +50,25 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install GCC (Linux)
-        if: contains(matrix.platform.name, 'Ubuntu with gcc')
+        if: contains(matrix.platform.name, 'Ubuntu with gcc - temporary disabled')
         uses: egor-tensin/setup-gcc@v2
         with:
           version: ${{ matrix.platform.version }}
           platform: x64
+
+      - name: Install GCC 16.2.0 (Homebrew)
+        if: contains(matrix.platform.name, 'Ubuntu with gcc')
+        shell: bash
+        run: |
+          echo "TODO: Remove this if GCC is supported in the above"
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install gcc@16
+          BREW_PREFIX="$(brew --prefix)"
+          echo "$BREW_PREFIX/bin" >> "$GITHUB_PATH"
+          echo "CC=$BREW_PREFIX/bin/gcc-16" >> "$GITHUB_ENV"
+          echo "CXX=$BREW_PREFIX/bin/g++-16" >> "$GITHUB_ENV"
+          gcc-16 --version
+          test "$(gcc-16 -dumpfullversion)" = "16.2.0"
 
       - name: Install GCC (Windows)
         if: contains(matrix.platform.name, 'Windows with gcc')
