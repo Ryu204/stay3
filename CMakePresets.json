@@ -32,9 +32,11 @@
                 "dev"
             ],
             "binaryDir": "build/clang",
+            "$comment": "Around 23.1, when performing optimizations like LTO, object files are heavily platform dependent, and LD does not work",
             "cacheVariables": {
                 "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++"
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_LINKER_TYPE": "LLD"
             }
         },
         {
