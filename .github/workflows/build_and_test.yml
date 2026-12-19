@@ -60,15 +60,17 @@ jobs:
         if: contains(matrix.platform.name, 'Ubuntu with gcc')
         shell: bash
         run: |
-          echo "TODO: Remove this if GCC is supported in the above"
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          brew install gcc@16
-          BREW_PREFIX="$(brew --prefix)"
-          echo "$BREW_PREFIX/bin" >> "$GITHUB_PATH"
-          echo "CC=$BREW_PREFIX/bin/gcc-16" >> "$GITHUB_ENV"
-          echo "CXX=$BREW_PREFIX/bin/g++-16" >> "$GITHUB_ENV"
-          gcc-16 --version
-          test "$(gcc-16 -dumpfullversion)" = "16.2.0"
+          brew install gcc@16 binutils
+
+          PREFIX="$(brew --prefix)"
+          BINUTILS="$(brew --prefix binutils)"
+
+          ln -sf "$PREFIX/bin/gcc-16" "$PREFIX/bin/gcc"
+          ln -sf "$PREFIX/bin/g++-16" "$PREFIX/bin/g++"
+
+          echo "$BINUTILS/bin" >> "$GITHUB_PATH"
+          echo "$PREFIX/bin" >> "$GITHUB_PATH"
 
       - name: Install GCC (Windows)
         if: contains(matrix.platform.name, 'Windows with gcc')
