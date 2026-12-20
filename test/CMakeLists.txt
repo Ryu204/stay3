@@ -26,7 +26,7 @@ target_sources(test-helper
     core/test_helper.cppm
 )
 target_compile_features(test-helper PUBLIC cxx_std_23)
-target_link_libraries(test-helper PRIVATE stay3 Catch2::Catch2)
+target_link_libraries(test-helper PUBLIC stay3 Catch2::Catch2)
 
 function(add_test_assets_copy_target)
     set(assets_src "${CMAKE_CURRENT_SOURCE_DIR}/assets")
@@ -78,7 +78,7 @@ add_test_assets_copy_target()
 
 function(add_custom_test TEST_NAME SOURCE_FILE LIBS ARGS)
     add_executable(${TEST_NAME} ${SOURCE_FILE})
-    target_link_libraries(${TEST_NAME} PRIVATE stay3 test-helper ${LIBS})
+    target_link_libraries(${TEST_NAME} PRIVATE test-helper ${LIBS})
     target_compile_features(${TEST_NAME} PRIVATE cxx_std_26)
     set_target_properties(${TEST_NAME} PROPERTIES
         CXX_EXTENSIONS OFF
