@@ -1,11 +1,11 @@
 module;
 
 #include <cassert>
-#include <iostream>
-#include <string>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:register_logger;
+
+import std;
 
 import stay3.ecs;
 import stay3.core;

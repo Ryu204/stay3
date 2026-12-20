@@ -1,16 +1,11 @@
 module;
 
-#include <algorithm>
 #include <cassert>
-#include <cstdint>
-#include <format>
-#include <optional>
-#include <string>
-#include <type_traits>
-#include <unordered_set>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:assertion;
+
+import std;
 
 namespace st::ags {
 

@@ -1,12 +1,10 @@
 module;
 
 #include <cassert>
-#include <type_traits>
-#include <unordered_set>
-#include <variant>
-#include <vector>
 
 export module stay3.system.script:script_manager;
+
+import std;
 import :script_component;
 import :script_langs;
 

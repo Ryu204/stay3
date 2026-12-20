@@ -1,9 +1,8 @@
 module;
 
-#include <cstdint>
-#include <string_view>
-
 export module stay3.system.script:script_langs;
+
+import std;
 
 export namespace st {
 enum class script_lang : std::uint8_t {

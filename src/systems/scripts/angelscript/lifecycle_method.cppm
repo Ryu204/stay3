@@ -1,8 +1,8 @@
 module;
 
-#include <cstdint>
-#include <type_traits>
 export module stay3.system.script.angelscript:lifecycle_method;
+
+import std;
 
 export namespace st::ags {
 enum class lifecycle_method : std::uint8_t {

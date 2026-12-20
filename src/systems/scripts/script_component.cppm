@@ -1,13 +1,8 @@
 module;
 
-#include <cstdint>
-#include <filesystem>
-#include <format>
-#include <string>
-#include <utility>
-#include <variant>
-
 export module stay3.system.script:script_component;
+
+import std;
 
 import stay3.core;
 

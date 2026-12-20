@@ -1,14 +1,13 @@
 module;
 
 #include <cassert>
-#include <filesystem>
-#include <format>
-#include <unordered_map>
 
 export module stay3.system.script:script_database;
 import stay3.core;
 import :script_component;
 import :error;
+
+import std;
 
 export namespace st {
 class script_database {

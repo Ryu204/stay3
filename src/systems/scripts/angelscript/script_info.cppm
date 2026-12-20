@@ -1,9 +1,8 @@
 module;
 
-#include <optional>
-#include <string>
-
 export module stay3.system.script.angelscript:script_info;
+
+import std;
 
 import :objects;
 import :lifecycle_method;

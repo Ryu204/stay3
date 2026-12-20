@@ -1,12 +1,12 @@
 module;
 
-#include <array>
-#include <format>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:ops_check;
 
 import stay3.system.script;
+
+import std;
 
 import :objects;
 import :register_all;

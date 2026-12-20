@@ -1,10 +1,10 @@
 module;
 
-#include <cstddef>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:register_primitives;
 
+import std;
 import :register_type;
 
 // TODO: Currently, we have not supported primitives reference syntax. It requires

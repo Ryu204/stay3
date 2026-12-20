@@ -1,10 +1,10 @@
 module;
 
 #include <cassert>
-#include <cstdint>
-#include <type_traits>
 #include <angelscript.h>
 export module stay3.system.script.angelscript:register_tree_context;
+
+import std;
 
 import stay3.ecs;
 import stay3.node;

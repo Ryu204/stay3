@@ -1,19 +1,11 @@
 module;
 
-#include <bit>
 #include <cassert>
-#include <cstdint>
-#include <format>
-#include <optional>
-#include <ranges>
-#include <type_traits>
-#include <unordered_map>
-#include <utility>
-#include <variant>
-#include <vector>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:entity_scripts_runner;
+
+import std;
 
 import stay3.system.script;
 import stay3.ecs;

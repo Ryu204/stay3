@@ -1,9 +1,10 @@
 module;
 
-#include <memory>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:objects;
+
+import std;
 
 namespace st::ags {
 

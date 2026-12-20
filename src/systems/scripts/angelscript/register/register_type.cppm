@@ -1,10 +1,10 @@
 module;
 
-#include <concepts>
-#include <cstddef>
 #include <angelscript.h>
 
 export module stay3.system.script.angelscript:register_type;
+
+import std;
 
 namespace st::ags {
 

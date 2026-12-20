@@ -1,16 +1,15 @@
 module;
 
 #include <cassert>
-#include <format>
-#include <functional>
-#include <optional>
-#include <string>
-#include <variant>
 
 export module stay3.system.script;
+
+import std;
+
 import stay3.ecs;
 import stay3.node;
 import stay3.input;
+
 import :script_database;
 import :script_component;
 import :error;

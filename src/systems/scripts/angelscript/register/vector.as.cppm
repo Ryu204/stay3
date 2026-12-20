@@ -1,14 +1,10 @@
 module;
 
 #include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <format>
-#include <tuple>
-#include <utility>
 #include <angelscript.h>
 export module stay3.system.script.angelscript:register_vector;
 
+import std;
 import stay3.core;
 import :engine;
 import :register_type;

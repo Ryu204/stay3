@@ -1,12 +1,12 @@
 module;
 
 #include <cassert>
-#include <string>
 #include <angelscript.h>
 #include <autowrapper/aswrappedcall.h>
 
 export module stay3.system.script.angelscript:register_assertion;
 
+import std;
 import stay3.system.script;
 import stay3.core;
 import :engine;
