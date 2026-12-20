@@ -114,12 +114,8 @@ public:
     virtual ~script_system() = default;
     script_system(script_system &&) noexcept = delete;
     script_system &operator=(script_system &&other) noexcept = delete;
-    script_system(const script_system &) {
-        assert(false && "Cannot copy");
-    }
-    script_system &operator=(const script_system &) {
-        assert(false && "Cannot copy");
-    }
+    script_system(const script_system &) = delete;
+    script_system &operator=(const script_system &) = delete;
 
 protected:
     [[nodiscard]] virtual scripts_operation_result initialize() {

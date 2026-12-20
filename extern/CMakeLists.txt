@@ -72,8 +72,11 @@ else()
 endif()
 add_subdirectory(JoltPhysics/Build EXCLUDE_FROM_ALL SYSTEM)
 
+# ================================================================ AngelScript
+add_subdirectory(angelscript/angelscript/sdk/angelscript/projects/cmake EXCLUDE_FROM_ALL SYSTEM)
+add_subdirectory(angelscript/add_on EXCLUDE_FROM_ALL SYSTEM)
+
 # ================================================================ emscripten
-# TODO: Check this, carefully
 if(EMSCRIPTEN)
     set(WASM_EXCEPTION_DEPENDENCIES freetype)
     foreach(dep IN LISTS WASM_EXCEPTION_DEPENDENCIES)
@@ -81,6 +84,3 @@ if(EMSCRIPTEN)
         target_link_options(${dep} PRIVATE -fwasm-exceptions)
     endforeach()
 endif()
-
-add_subdirectory(angelscript/angelscript/sdk/angelscript/projects/cmake)
-add_subdirectory(angelscript/add_on)

@@ -1,18 +1,6 @@
 module;
 
 #include <cassert>
-#include <cstring>
-#include <exception>
-#include <filesystem>
-#include <format>
-#include <memory>
-#include <optional>
-#include <string>
-#include <type_traits>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
-#include <variant>
 #include <angelscript.h>
 #include <scriptarray/scriptarray.h>
 #include <scriptbuilder/scriptbuilder.h>
@@ -21,6 +9,8 @@ module;
 
 export module stay3.system.script.angelscript;
 export import :assertion;
+
+import std;
 
 import stay3.system.script;
 import stay3.ecs;
@@ -35,10 +25,38 @@ import :script_info;
 
 namespace st {
 
+namespace {
+
+const char *const builtin_base_component_section_name = "__builtin_base_component";
+#ifdef __has_embed
+#    if __has_embed("./base_component.as")
+#        ifdef __clang__
+#            pragma clang diagnostic push
+#            pragma clang diagnostic ignored "-Wc23-extensions"
+#        endif
+
+// NOLINTNEXTLINE(*-avoid-c-arrays)
+constexpr char builtin_base_component_src[]{
+#        embed "./base_component.as"
+};
+
+#        ifdef __clang__
+#            pragma clang diagnostic pop
+#        endif
+#    else
+#        error "Failed to embed ./base_component.as"
+#    endif
+#else
+#    error "Compiler does not support #embed"
+#endif
+
+static_assert(sizeof(builtin_base_component_src) > 1, "Empty shader source");
+
+} // namespace
+
 export using ags_script_manager = script_manager<script_lang::angelscript>;
 export using ags_scripts = scripts<script_lang::angelscript>;
 export struct angelscript_system_config {
-    std::filesystem::path base_script_path;
     bool strip_assertion{false};
 };
 
@@ -57,7 +75,7 @@ struct system_state {
     }
 };
 
-script_validation_result build_module(const char *name, CScriptBuilder &builder, const std::filesystem::path &path, ags_engine &engine) {
+script_validation_result build_module(const char *name, CScriptBuilder &builder, ags_engine &engine) {
     if(!ags::check_call(builder.StartNewModule(engine.get(), name))) {
         return {
             .error_message = "Unrecoverable error while starting a new module.",
@@ -65,9 +83,11 @@ script_validation_result build_module(const char *name, CScriptBuilder &builder,
         };
     }
     {
-        std::string filename = path.string();
-        const char *c_filename = filename.c_str();
-        if(!ags::check_call(builder.AddSectionFromFile(c_filename))) {
+        if(!ags::check_call(builder.AddSectionFromMemory(
+               builtin_base_component_section_name,
+               static_cast<const char *>(builtin_base_component_src),
+               sizeof(builtin_base_component_src),
+               0))) {
             return {
                 .error_message = "Invalid filename or invalid preprocessor in script",
                 .is_valid = false,
@@ -91,8 +111,8 @@ struct load_base_component_result {
     }
 };
 
-load_base_component_result load_base_component(const std::filesystem::path &path, CScriptBuilder &builder, ags_engine &engine) {
-    const auto build_mod_res = build_module("Stay3", builder, path, engine);
+load_base_component_result load_base_component(CScriptBuilder &builder, ags_engine &engine) {
+    const auto build_mod_res = build_module("Stay3", builder, engine);
     if(!build_mod_res.is_valid) {
         return {
             .error_message = build_mod_res.error_message.value_or("Failed to build module"),
@@ -100,7 +120,7 @@ load_base_component_result load_base_component(const std::filesystem::path &path
     }
     const auto *mod = builder.GetModule();
     const auto type_count = mod->GetObjectTypeCount();
-    for(int i = 0; i < type_count; ++i) {
+    for(auto i = 0u; i < type_count; ++i) {
         const auto *type_info = mod->GetObjectTypeByIndex(i);
         if(std::strcmp(type_info->GetName(), "Component") == 0) {
             return {.type_index = type_info->GetTypeId()};
@@ -233,7 +253,7 @@ private:
     }
 
 public:
-    angelscript_system(angelscript_system_config config): m_config{std::move(config)} {}
+    angelscript_system(angelscript_system_config config): m_config{config} {}
 
 protected:
     [[nodiscard]] scripts_operation_result initialize() override {
@@ -270,7 +290,7 @@ protected:
             ags::register_all_types(engine, !m_config.strip_assertion);
 
             {
-                const auto component_load_result = load_base_component(m_config.base_script_path, state().scripts_builder, engine);
+                const auto component_load_result = load_base_component(state().scripts_builder, engine);
                 if(!component_load_result.is_ok()) {
                     return {
                         .error_message = std::format("Failed to load base component script:\n\t{}", component_load_result.error_message.value_or("No more detail")),
