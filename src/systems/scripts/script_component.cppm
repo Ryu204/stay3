@@ -1,6 +1,6 @@
 module;
 
-export module stay3.system.script:script_component;
+module stay3.system.script:script_component;
 
 import std;
 
@@ -14,7 +14,7 @@ struct script_location_memory {
 };
 using script_location = std::variant<script_location_file, script_location_memory>;
 
-export namespace st {
+namespace st {
 class script_component {
 public:
     using id_type = std::uint32_t;

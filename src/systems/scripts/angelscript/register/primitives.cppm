@@ -2,7 +2,7 @@ module;
 
 #include <angelscript.h>
 
-export module stay3.system.script.angelscript:register_primitives;
+module stay3.system.script.angelscript:register_primitives;
 
 import std;
 import :register_type;
@@ -14,7 +14,7 @@ import :register_type;
 // passed as reference". I intend to do that via a template, i.e to indicate a parameter
 // is passed as reference we pass it as `Ref<Value> as_ref(value)`.
 namespace st::ags {
-export template<>
+template<>
 struct register_type<float> {
     static int set_func_arg(asIScriptContext &ctx, std::size_t index, float value) {
         return ctx.SetArgFloat(index, value);

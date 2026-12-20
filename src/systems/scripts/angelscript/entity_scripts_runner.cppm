@@ -3,7 +3,7 @@ module;
 #include <cassert>
 #include <angelscript.h>
 
-export module stay3.system.script.angelscript:entity_scripts_runner;
+module stay3.system.script.angelscript:entity_scripts_runner;
 
 import std;
 
@@ -43,7 +43,7 @@ METHOD_LIST_GET_MEMBER(input)
 
 #undef METHOD_HOLDER_CONCEPT
 
-export class entity_scripts_runner {
+class entity_scripts_runner {
 private:
     std::unordered_map<script_id, object> instances;
     std::unordered_map<lifecycle_method, std::unordered_map<script_id, object *>> instances_by_method;

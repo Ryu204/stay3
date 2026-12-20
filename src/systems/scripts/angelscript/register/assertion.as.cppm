@@ -4,7 +4,7 @@ module;
 #include <angelscript.h>
 #include <autowrapper/aswrappedcall.h>
 
-export module stay3.system.script.angelscript:register_assertion;
+module stay3.system.script.angelscript:register_assertion;
 
 import std;
 import stay3.system.script;
@@ -26,7 +26,7 @@ void script_assertion_no_message(bool condition) {
     }
 }
 
-export void register_assertion(ags_engine &engine) {
+void register_assertion(ags_engine &engine) {
     auto res = engine->RegisterGlobalFunction("void assert(bool, const string &in message)", asFUNCTION(script_assertion), asCALL_CDECL);
     assert(res >= 0 && "Failed to register assert with message");
     res = engine->RegisterGlobalFunction("void assert(bool)", asFUNCTION(script_assertion_no_message), asCALL_CDECL);

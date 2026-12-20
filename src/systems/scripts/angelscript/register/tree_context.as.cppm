@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 #include <angelscript.h>
-export module stay3.system.script.angelscript:register_tree_context;
+module stay3.system.script.angelscript:register_tree_context;
 
 import std;
 
@@ -12,6 +12,8 @@ import :engine;
 import :register_type;
 
 namespace st::ags {
+
+void register_tree_context(ags_engine &engine);
 
 class node_wrapper {
     tree_context *tree;
@@ -44,7 +46,7 @@ void node_wrapper_dtor(void *mem) {
     static_cast<node_wrapper *>(mem)->~node_wrapper();
 }
 
-export void register_tree_context(ags_engine &engine) {
+void register_tree_context(ags_engine &engine) {
     const auto *tree_class_name = "TreeContext";
     auto res = engine->RegisterObjectType(tree_class_name, sizeof(tree_context), asOBJ_REF | asOBJ_NOCOUNT);
     assert(res >= 0 && "Failed to register tree_context");
@@ -99,12 +101,12 @@ export void register_tree_context(ags_engine &engine) {
     }
 }
 
-export template<>
+template<>
 struct register_type<node_wrapper>: set_func_arg_object_mixin<node_wrapper> {
 };
 static_assert(is_registered_type<node_wrapper>);
 
-export template<>
+template<>
 struct register_type<tree_context>: set_func_arg_object_mixin<tree_context> {
 };
 static_assert(is_registered_type<tree_context>);

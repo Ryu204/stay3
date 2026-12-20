@@ -2,7 +2,7 @@ module;
 
 #include <angelscript.h>
 
-export module stay3.system.script.angelscript:ops_check;
+module stay3.system.script.angelscript:ops_check;
 
 import stay3.system.script;
 
@@ -14,11 +14,11 @@ import :register_type;
 
 namespace st::ags {
 
-export bool check_call(int result) {
+bool check_call(int result) {
     return result >= 0;
 }
 
-export scripts_operation_result check_exec(asIScriptContext &ctx, int exec_result) {
+scripts_operation_result check_exec(asIScriptContext &ctx, int exec_result) {
     if(exec_result != asEXECUTION_FINISHED) {
         if(exec_result == asEXECUTION_EXCEPTION) {
             return {
@@ -34,7 +34,7 @@ export scripts_operation_result check_exec(asIScriptContext &ctx, int exec_resul
     return {.is_ok = true};
 }
 
-export scripts_operation_result exec(asIScriptContext &ctx, function &free_func) {
+scripts_operation_result exec(asIScriptContext &ctx, function &free_func) {
     auto *raw_func = free_func.get();
     if(!check_call(ctx.Prepare(raw_func))) {
         return {
@@ -49,7 +49,7 @@ export scripts_operation_result exec(asIScriptContext &ctx, function &free_func)
     return {.is_ok = true};
 }
 
-export template<typename... args>
+template<typename... args>
 scripts_operation_result exec(asIScriptContext &ctx, function &method, object &instance, args &&...arguments) {
     auto *raw_method = method.get();
     auto *raw_instance = instance.get();

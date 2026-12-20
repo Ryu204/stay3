@@ -4,7 +4,7 @@ module;
 #include <angelscript.h>
 #include <autowrapper/aswrappedcall.h>
 
-export module stay3.system.script.angelscript:register_entity;
+module stay3.system.script.angelscript:register_entity;
 
 import stay3.ecs;
 import :engine;
@@ -20,7 +20,7 @@ void entity_dtor(void *mem) {
     static_cast<entity *>(mem)->~entity();
 }
 
-export void register_entity(ags_engine &engine) {
+void register_entity(ags_engine &engine) {
     // The ALLINTS flag is apparently needed:
     // https://www.gamedev.net/forums/topic/611415-angelscript-2212-released/4865940/
     auto res = engine->RegisterObjectType(
@@ -38,7 +38,7 @@ export void register_entity(ags_engine &engine) {
     assert(res >= 0 && "Failed to register entity assignment");
 }
 
-export template<>
+template<>
 struct register_type<entity>: set_func_arg_object_mixin<entity> {
 };
 static_assert(is_registered_type<entity>);

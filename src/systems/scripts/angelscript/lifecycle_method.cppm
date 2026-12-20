@@ -1,10 +1,10 @@
 module;
 
-export module stay3.system.script.angelscript:lifecycle_method;
+module stay3.system.script.angelscript:lifecycle_method;
 
 import std;
 
-export namespace st::ags {
+namespace st::ags {
 enum class lifecycle_method : std::uint8_t {
     on_attached = 1 << 0,
     on_detached = 1 << 1,

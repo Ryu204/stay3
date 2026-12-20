@@ -2,12 +2,12 @@ module;
 
 #include <angelscript.h>
 
-export module stay3.system.script.angelscript:engine;
+module stay3.system.script.angelscript:engine;
 import stay3.system.script;
 import stay3.core;
 
 namespace st {
-export class ags_engine {
+class ags_engine {
 public:
     ags_engine(): engine{asCreateScriptEngine()} {
         if(engine == nullptr) {

@@ -1,13 +1,13 @@
 module;
 
-export module stay3.system.script.angelscript:script_info;
+module stay3.system.script.angelscript:script_info;
 
 import std;
 
 import :objects;
 import :lifecycle_method;
 
-export namespace st {
+namespace st {
 struct component_script_info {
     std::string name;
     ags::function factory;

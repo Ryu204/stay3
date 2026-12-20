@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 #include <angelscript.h>
-export module stay3.system.script.angelscript:register_vector;
+module stay3.system.script.angelscript:register_vector;
 
 import std;
 import stay3.core;
@@ -119,7 +119,7 @@ void register_vec(ags_engine &engine) {
     }
 }
 
-export void register_all_vectors(ags_engine &engine) {
+void register_all_vectors(ags_engine &engine) {
     register_vec<3, float>(engine);
     register_vec<2, std::int32_t>(engine);
 }

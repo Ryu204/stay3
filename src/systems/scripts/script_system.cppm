@@ -12,8 +12,8 @@ import stay3.input;
 
 import :script_database;
 import :script_component;
-import :error;
 
+export import :error;
 export import :script_langs;
 export import :script_manager;
 export import :error;

@@ -2,14 +2,14 @@ module;
 
 #include <cassert>
 
-export module stay3.system.script:script_database;
+module stay3.system.script:script_database;
 import stay3.core;
 import :script_component;
 import :error;
 
 import std;
 
-export namespace st {
+namespace st {
 class script_database {
 public:
     script_component::id_type create_script_id() {

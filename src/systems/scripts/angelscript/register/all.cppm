@@ -2,17 +2,17 @@ module;
 
 #include <cassert>
 
-export module stay3.system.script.angelscript:register_all;
+module stay3.system.script.angelscript:register_all;
 
 import stay3.ecs;
 import :engine;
-export import :register_entity;
-export import :register_logger;
-export import :register_tree_context;
-export import :register_primitives;
-export import :register_vector;
-export import :register_transform;
-export import :register_assertion;
+import :register_entity;
+import :register_logger;
+import :register_tree_context;
+import :register_primitives;
+import :register_vector;
+import :register_transform;
+import :register_assertion;
 
 namespace st::ags {
 void register_all_types(ags_engine &engine, bool register_assert) {
