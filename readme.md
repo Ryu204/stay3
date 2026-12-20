@@ -280,6 +280,24 @@ Please note these limitations are only relevant in the web context.
 
 [^2]: Internally, the first approach uses JavaScript `requestAnimationFrame` to simulate a loop. This ensures proper synchronization between monitor, browser and our application. However, it requires control over our program execution, hence the weird limitations.
 
+18. Why not lua for scripting language?
+
+Initially I used lua to facilitate scripting. However, I was unable to bind the access proxies of ecs registry to lua. There are 2 problems.
+
+In lua, we want read proxy to be semantically const, as in it will not allow mutating the real component. This is similiar but not the same to immutable table. It's const in the sense that this specific variable won't be able to mutate the value, but the value can still be mutated by other non-const variable. Either way, it's also slower if we want to enforce that via metamethod `__newindex`. And finally, it's not trivial to me how we deal with transitive const-ness of table inside a table, especially when the hierarchy can go deep.
+
+Apart from read proxy, write proxy also has a problem. In C++ they notify change in their destructor. In lua, the only way to execute something when a variable goes out of its initial scope is via keyword `<close>`. However, this one is declared by caller not callee, so it's dependent on the user, not the library provider. We can use some macro trick to change every `let var` statement that retrieves a proxy to `let var <const>`. That works and I don't have a problem with it. But it feels flakey, moreover `<close>` is a controversal feature of lua v5.4.
+
+The first reason is why I steered away and decided to use angelscript for this framework.
+
+19. **IMPORTANT.** Altering the component pool in lifecycle methods
+
+Each game tick, every system iterates over entities and components they are interested in, and modify the game state via the registry. Modifications can include addition and removal. Normally, these operations will invalidate the iterators currently being used and can lead to UB. However, the view and group returned from EnTT is very relaxed about adding and removing certain component types during iteration. Since result provided from `st::ecs_registry::each` is just a wrapper of `entt::basic_view`, user should consult their library documentations about this topic.
+
+The registry does not directly manage script component, however. Every script components of an entity is managed by a special C++ component. Because I don't think allowing adding/removing components while iterating over components to update them is a good idea, I implemented the following approach: When a script component is updated inside a for loop and it wants to add another script component, the affected component immediately calls its `on_attch` methods; in case the current script component wants to delete another component script, the deletion is deferred until the for loop finishes. In the addition case, the affected component is not added to the entity's internal script manager just yet (note that there is currently 2 script manager: one acts as a to-be-bind interface and is used by user, one actually create/destroy object and update the entity's component list in a deferred manner). The component is in a valid state, but it will not be added/removed from the entity's component list immediately. After the for loop returns and all components finish their lifecycle methods (they existed before the for loop is invoked), the new additions and removals take effect.
+
+This leads to some pitfall if a game logic depends on a component's lifecycle methods must be called in the tick it was added, or must not be called in the tick it was removed. That to be said, I personally don't think it is a common use case.
+
 # Build instructions
 
 Please check your toolchain is at least the version specified at the beginning.

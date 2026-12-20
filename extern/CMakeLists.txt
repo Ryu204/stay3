@@ -81,3 +81,6 @@ if(EMSCRIPTEN)
         target_link_options(${dep} PRIVATE -fwasm-exceptions)
     endforeach()
 endif()
+
+add_subdirectory(angelscript/angelscript/sdk/angelscript/projects/cmake)
+add_subdirectory(angelscript/add_on)

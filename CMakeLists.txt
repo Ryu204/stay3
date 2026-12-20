@@ -107,6 +107,34 @@ target_sources(stay3
 
     src/systems/physics/physics_system.cppm
 
+    src/systems/scripts/script_system.cppm
+    src/systems/scripts/script_component.cppm
+    src/systems/scripts/script_database.cppm
+    src/systems/scripts/error.cppm
+    src/systems/scripts/script_langs.cppm
+    src/systems/scripts/script_manager.cppm
+
+    # src/systems/scripts/lua/lua_system.cppm
+    # src/systems/scripts/lua/global_fields.cppm
+
+    src/systems/scripts/angelscript/angelscript_system.cppm
+    src/systems/scripts/angelscript/ops_check.cppm
+    src/systems/scripts/angelscript/engine.cppm
+    src/systems/scripts/angelscript/objects.cppm
+    src/systems/scripts/angelscript/entity_scripts_runner.cppm
+    src/systems/scripts/angelscript/lifecycle_method.cppm
+    src/systems/scripts/angelscript/script_info.cppm
+    src/systems/scripts/angelscript/assertion.cppm
+    src/systems/scripts/angelscript/register/entity.as.cppm
+    src/systems/scripts/angelscript/register/logger.as.cppm
+    src/systems/scripts/angelscript/register/all.cppm
+    src/systems/scripts/angelscript/register/tree_context.as.cppm
+    src/systems/scripts/angelscript/register/register_type.cppm
+    src/systems/scripts/angelscript/register/primitives.cppm
+    src/systems/scripts/angelscript/register/transform.as.cppm
+    src/systems/scripts/angelscript/register/vector.as.cppm
+    src/systems/scripts/angelscript/register/assertion.as.cppm
+
     PRIVATE
 
     src/program/app.cpp
