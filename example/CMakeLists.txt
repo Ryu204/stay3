@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.31)
+cmake_minimum_required(VERSION 4.5 FATAL_ERROR)
 
 project(stay3-example LANGUAGES CXX)
 
