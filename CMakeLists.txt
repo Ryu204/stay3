@@ -168,6 +168,7 @@ target_link_libraries(
     glm::glm
     mcpp::unique-any
     stb
+    angelscript-with-addons
 )
 target_link_libraries(
     stay3 PUBLIC

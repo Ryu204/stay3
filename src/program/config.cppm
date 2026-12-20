@@ -24,7 +24,6 @@ export struct app_config {
     render_config render{};
     physics_config physics{};
     web_app_config web{};
-    std::string assets_dir{"assets/stay3"};
     bool use_default_systems{true};
 };
 }; // namespace st
