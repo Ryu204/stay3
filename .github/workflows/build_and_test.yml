@@ -71,7 +71,8 @@ jobs:
 
           echo "$BINUTILS/bin" >> "$GITHUB_PATH"
           echo "$PREFIX/bin" >> "$GITHUB_PATH"
-          echo "LDFLAGS=-L$PREFIX/lib -Wl,-rpath,$PREFIX/lib" >> "$GITHUB_ENV"
+          GCC_LIB="$GCC_PREFIX/lib/gcc/16"
+          echo "LDFLAGS=-L$GCC_LIB -Wl,-rpath,$GCC_LIB -L$PREFIX/lib -Wl,-rpath,$PREFIX/lib" >> "$GITHUB_ENV"
 
       - name: Install GCC (Windows)
         if: contains(matrix.platform.name, 'Windows with gcc')
