@@ -65,6 +65,7 @@ jobs:
 
           PREFIX="$(brew --prefix)"
           BINUTILS="$(brew --prefix binutils)"
+          GCC_PREFIX="$(brew --prefix gcc@16)"
 
           ln -sf "$PREFIX/bin/gcc-16" "$PREFIX/bin/gcc"
           ln -sf "$PREFIX/bin/g++-16" "$PREFIX/bin/g++"
