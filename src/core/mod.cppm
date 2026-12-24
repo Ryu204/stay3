@@ -12,6 +12,7 @@ export import :matrix;
 export import :quaternion;
 export import :rect;
 export import :signal;
+export import :strong_typedef;
 export import :time;
 export import :transform;
 export import :variant_helper;
