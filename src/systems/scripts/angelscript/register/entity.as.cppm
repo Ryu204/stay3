@@ -4,7 +4,7 @@ module;
 #include <angelscript.h>
 #include <autowrapper/aswrappedcall.h>
 
-module stay3.system.script.angelscript:register_entity;
+module stay3.system.script_legacy.angelscript:register_entity;
 
 import stay3.ecs;
 import :engine;

@@ -1,6 +1,6 @@
 module;
 
-module stay3.system.script.angelscript:script_info;
+module stay3.system.script_legacy.angelscript:script_info;
 
 import std;
 

@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 #include <angelscript.h>
-module stay3.system.script.angelscript:register_transform;
+module stay3.system.script_legacy.angelscript:register_transform;
 
 import stay3.core;
 import :engine;

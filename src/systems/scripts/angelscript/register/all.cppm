@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 
-module stay3.system.script.angelscript:register_all;
+module stay3.system.script_legacy.angelscript:register_all;
 
 import stay3.ecs;
 import :engine;

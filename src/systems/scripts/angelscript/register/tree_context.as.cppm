@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 #include <angelscript.h>
-module stay3.system.script.angelscript:register_tree_context;
+module stay3.system.script_legacy.angelscript:register_tree_context;
 
 import std;
 

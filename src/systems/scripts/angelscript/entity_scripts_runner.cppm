@@ -3,11 +3,11 @@ module;
 #include <cassert>
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:entity_scripts_runner;
+module stay3.system.script_legacy.angelscript:entity_scripts_runner;
 
 import std;
 
-import stay3.system.script;
+import stay3.system.script_legacy;
 import stay3.ecs;
 import stay3.core;
 import stay3.node;

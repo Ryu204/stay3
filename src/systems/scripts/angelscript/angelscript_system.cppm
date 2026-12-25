@@ -7,12 +7,12 @@ module;
 #include <scriptdictionary/scriptdictionary.h>
 #include <scriptstdstring/scriptstdstring.h>
 
-export module stay3.system.script.angelscript;
+export module stay3.system.script_legacy.angelscript;
 export import :assertion;
 
 import std;
 
-import stay3.system.script;
+import stay3.system.script_legacy;
 import stay3.ecs;
 import stay3.core;
 import :engine;

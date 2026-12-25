@@ -2,7 +2,7 @@ module;
 
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:register_type;
+module stay3.system.script_legacy.angelscript:register_type;
 
 import std;
 

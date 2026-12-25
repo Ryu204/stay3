@@ -17,6 +17,11 @@ concept partially_ordered_with = requires(const std::remove_reference_t<type_t> 
     { u <= t } -> bool_testable;
     { u >= t } -> bool_testable;
 };
+template<typename T>
+concept std_hashable = requires(const std::remove_cvref_t<T> &value) {
+    { std::hash<std::remove_cvref_t<T>>{}(value) }
+    -> std::same_as<std::size_t>;
+};
 
 template<typename type>
 concept partially_ordered = partially_ordered_with<type, type>;
@@ -32,7 +37,6 @@ TEST_CASE("Separate traits") {
             STATIC_REQUIRE_FALSE(std::equality_comparable<day>);
         }
     }
-
     SECTION("order") {
         SECTION("defined") {
             using day = st::strong_typedef<struct day_tag>::with_order;
@@ -41,6 +45,16 @@ TEST_CASE("Separate traits") {
         SECTION("not defined") {
             using day = st::strong_typedef<struct day_tag>;
             STATIC_REQUIRE_FALSE(partially_ordered<day>);
+        }
+    }
+    SECTION("hash") {
+        SECTION("defined") {
+            using day = st::strong_typedef<struct day_tag>::with_hash;
+            STATIC_REQUIRE(std_hashable<day>);
+        }
+        SECTION("not defined") {
+            using day = st::strong_typedef<struct day_tag>;
+            STATIC_REQUIRE_FALSE(std_hashable<day>);
         }
     }
 }
@@ -56,8 +70,8 @@ TEST_CASE("Combined traits") {
 TEST_CASE("Strong type gurantees") {
     using day = st::strong_typedef<struct day_tag, std::int32_t>::with_order::with_eq;
     using month = st::strong_typedef<struct month_tag, double>::with_order::with_eq;
-    using day_t = day::underlying_t;
-    using month_t = month::underlying_t;
+    using day_t = day::raw_t;
+    using month_t = month::raw_t;
     static_assert(!std::is_same_v<day_t, month_t>, "Test setup is incorrect");
 
     SECTION("constructor") {
@@ -82,11 +96,30 @@ TEST_CASE("Strong type gurantees") {
 }
 
 TEST_CASE("Others") {
-    using strong = st::strong_typedef<struct tag>;
-    SECTION("underlying type") {
-        STATIC_REQUIRE(std::is_same_v<std::int32_t, strong::underlying_t>);
+    struct raw {};
+    using strong = st::strong_typedef<struct tag, raw>;
+    SECTION("raw type") {
+        STATIC_REQUIRE(std::is_same_v<raw, strong::raw_t>);
         struct empty {};
         using strong_custom = st::strong_typedef<struct tag, empty>;
-        STATIC_REQUIRE(std::is_same_v<empty, strong_custom::underlying_t>);
+        STATIC_REQUIRE(std::is_same_v<empty, strong_custom::raw_t>);
+    }
+    SECTION("tag type") {
+        STATIC_REQUIRE(std::is_same_v<tag, strong::tag_t>);
+        using strong_custom = st::strong_typedef<struct tag_2>;
+        STATIC_REQUIRE(std::is_same_v<tag_2, strong_custom::tag_t>);
+    }
+    SECTION("concepts") {
+        STATIC_REQUIRE(st::is_strong_typedef<st::strong_typedef<struct a, char>>);
+        STATIC_REQUIRE(st::is_strong_typedef<st::strong_typedef<struct a, unsigned long long> &>);
+        STATIC_REQUIRE(st::is_strong_typedef<const st::strong_typedef<struct a> &>);
+        STATIC_REQUIRE(st::is_strong_typedef<const st::strong_typedef<struct a, short> &&>);
+        STATIC_REQUIRE_FALSE(st::is_strong_typedef<std::string_view>);
+        struct b: st::strong_typedef<b> {};
+        STATIC_REQUIRE_FALSE(st::is_strong_typedef<b>);
+        struct c: st::strong_typedef<struct d> {};
+        STATIC_REQUIRE_FALSE(st::is_strong_typedef<c>);
+        struct e: protected st::strong_typedef<struct e> {};
+        STATIC_REQUIRE_FALSE(st::is_strong_typedef<e>);
     }
 }

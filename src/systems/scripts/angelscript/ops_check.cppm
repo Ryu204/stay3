@@ -2,9 +2,9 @@ module;
 
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:ops_check;
+module stay3.system.script_legacy.angelscript:ops_check;
 
-import stay3.system.script;
+import stay3.system.script_legacy;
 
 import std;
 

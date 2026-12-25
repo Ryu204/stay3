@@ -2,7 +2,7 @@ module;
 
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:objects;
+module stay3.system.script_legacy.angelscript:objects;
 
 import std;
 

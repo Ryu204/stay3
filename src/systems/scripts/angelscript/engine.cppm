@@ -2,8 +2,8 @@ module;
 
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:engine;
-import stay3.system.script;
+module stay3.system.script_legacy.angelscript:engine;
+import stay3.system.script_legacy;
 import stay3.core;
 
 namespace st {

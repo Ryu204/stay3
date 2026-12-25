@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 
-export module stay3.system.script:script_manager;
+export module stay3.system.script_legacy:script_manager;
 
 import std;
 import :script_component;

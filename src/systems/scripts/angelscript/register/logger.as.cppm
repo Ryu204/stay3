@@ -3,7 +3,7 @@ module;
 #include <cassert>
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:register_logger;
+module stay3.system.script_legacy.angelscript:register_logger;
 
 import std;
 

@@ -3,7 +3,7 @@ module;
 #include <cassert>
 #include <angelscript.h>
 
-export module stay3.system.script.angelscript:assertion;
+export module stay3.system.script_legacy.angelscript:assertion;
 
 import std;
 

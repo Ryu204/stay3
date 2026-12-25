@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 
-module stay3.system.script:script_database;
+module stay3.system.script_legacy:script_database;
 import stay3.core;
 import :script_component;
 import :error;

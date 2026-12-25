@@ -1,6 +1,6 @@
 module;
 
-export module stay3.system.script:script_langs;
+export module stay3.system.script_legacy:script_langs;
 
 import std;
 

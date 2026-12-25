@@ -4,10 +4,10 @@ module;
 #include <angelscript.h>
 #include <autowrapper/aswrappedcall.h>
 
-module stay3.system.script.angelscript:register_assertion;
+module stay3.system.script_legacy.angelscript:register_assertion;
 
 import std;
-import stay3.system.script;
+import stay3.system.script_legacy;
 import stay3.core;
 import :engine;
 

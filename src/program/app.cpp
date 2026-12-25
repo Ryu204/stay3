@@ -33,15 +33,18 @@ app &app::enable_default_systems() {
         .add<transform_sync_system>()
         .run_as<sys_type::start>(sys_priority::very_high)
         .run_as<sys_type::post_update>(sys_priority::very_low);
+
     m_ecs_systems
         .add<render_system>(m_window.size(), m_config.render)
         .run_as<sys_type::start>(sys_priority::very_high)
         .run_as<sys_type::render>()
         .run_as<sys_type::cleanup>(sys_priority::very_low);
+
     m_ecs_systems
         .add<text_system>()
         .run_as<sys_type::start>(sys_priority::high)
         .run_as<sys_type::render>(sys_priority::high);
+
     auto physics =
         m_ecs_systems
             .add<physics_system>(m_config.physics)
@@ -50,15 +53,13 @@ app &app::enable_default_systems() {
     if(m_config.physics.debug_draw) {
         physics.run_as<sys_type::render>(sys_priority::very_high);
     }
+
     m_ecs_systems
-        .add<angelscript_system>(angelscript_system_config{
-            .strip_assertion = false,
-        })
-        .run_as<sys_type::start>(sys_priority::very_low)
-        .run_as<sys_type::update>(sys_priority::very_low)
-        .run_as<sys_type::post_update>(sys_priority::very_low)
-        .run_as<sys_type::input>(sys_priority::very_low)
-        .run_as<sys_type::cleanup>(sys_priority::very_high);
+        .add<script_system_populate_vars>()
+        .run_as<sys_type::start>(sys_priority::very_high);
+    m_ecs_systems
+        .add<script_system>()
+        .run_as<sys_type::start>(sys_priority::very_low);
 
     return *this;
 }

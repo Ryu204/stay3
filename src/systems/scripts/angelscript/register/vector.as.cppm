@@ -2,7 +2,7 @@ module;
 
 #include <cassert>
 #include <angelscript.h>
-module stay3.system.script.angelscript:register_vector;
+module stay3.system.script_legacy.angelscript:register_vector;
 
 import std;
 import stay3.core;

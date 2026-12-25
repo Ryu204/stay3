@@ -1,6 +1,6 @@
 module;
 
-module stay3.system.script:script_component;
+module stay3.system.script_legacy:script_component;
 
 import std;
 

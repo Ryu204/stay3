@@ -2,7 +2,7 @@ module;
 
 #include <angelscript.h>
 
-module stay3.system.script.angelscript:register_primitives;
+module stay3.system.script_legacy.angelscript:register_primitives;
 
 import std;
 import :register_type;

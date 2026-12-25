@@ -1,6 +1,6 @@
 module;
 
-module stay3.system.script.angelscript:lifecycle_method;
+module stay3.system.script_legacy.angelscript:lifecycle_method;
 
 import std;
 

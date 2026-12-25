@@ -1,4 +1,4 @@
-export module stay3.system.script:error;
+export module stay3.system.script_legacy:error;
 import stay3.core;
 
 export namespace st {

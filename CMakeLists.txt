@@ -44,6 +44,7 @@ target_sources(stay3
     src/core/math.cppm
     src/core/id_generator.cppm
     src/core/signal.cppm
+    src/core/strong_typedef.cppm
     src/core/logger.cppm
     src/core/file.cppm
     src/core/color.cppm
@@ -107,30 +108,17 @@ target_sources(stay3
 
     src/systems/physics/physics_system.cppm
 
-    src/systems/scripts/script_system.cppm
-    src/systems/scripts/script_component.cppm
-    src/systems/scripts/script_database.cppm
-    src/systems/scripts/error.cppm
-    src/systems/scripts/script_langs.cppm
-    src/systems/scripts/script_manager.cppm
-
-    src/systems/scripts/angelscript/angelscript_system.cppm
-    src/systems/scripts/angelscript/ops_check.cppm
-    src/systems/scripts/angelscript/engine.cppm
-    src/systems/scripts/angelscript/objects.cppm
-    src/systems/scripts/angelscript/entity_scripts_runner.cppm
-    src/systems/scripts/angelscript/lifecycle_method.cppm
-    src/systems/scripts/angelscript/script_info.cppm
-    src/systems/scripts/angelscript/assertion.cppm
-    src/systems/scripts/angelscript/register/entity.as.cppm
-    src/systems/scripts/angelscript/register/logger.as.cppm
-    src/systems/scripts/angelscript/register/all.cppm
-    src/systems/scripts/angelscript/register/tree_context.as.cppm
-    src/systems/scripts/angelscript/register/register_type.cppm
-    src/systems/scripts/angelscript/register/primitives.cppm
-    src/systems/scripts/angelscript/register/transform.as.cppm
-    src/systems/scripts/angelscript/register/vector.as.cppm
-    src/systems/scripts/angelscript/register/assertion.as.cppm
+    src/systems/script/script_system.cppm
+    src/systems/script/component_typeinfo.cppm
+    src/systems/script/components_registrar.cppm
+    src/systems/script/components_record.cppm
+    src/systems/script/error.cppm
+    src/systems/script/angelscript/mod.cppm
+    src/systems/script/angelscript/engine.cppm
+    src/systems/script/angelscript/convert.cppm
+    src/systems/script/angelscript/script_source.cppm
+    src/systems/script/angelscript/assert.cppm
+    src/systems/script/angelscript/error.cppm
 
     PRIVATE
 
@@ -150,6 +138,8 @@ target_sources(stay3
     src/systems/render/priv/pipeline.cpp
     src/systems/render/render_system.cpp
     src/systems/text/priv/font_atlas.cpp
+    src/systems/script/angelscript/engine.cpp
+    src/systems/script/script_system.cpp
 )
 
 set_target_properties(stay3
