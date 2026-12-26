@@ -96,28 +96,22 @@ public:
     }
 };
 
-template<typename strong>
-concept is_strong_typedef_like = requires {
-    typename std::remove_cvref_t<strong>::tag_t;
-    typename std::remove_cvref_t<strong>::raw_t;
-    std::remove_cvref_t<strong>::traits_v;
-};
-
-template<typename strong>
-concept equal_strong_typedef = std::is_same_v<std::remove_cvref_t<strong>, strong_typedef<typename std::remove_cvref_t<strong>::tag_t, typename std::remove_cvref_t<strong>::raw_t, std::remove_cvref_t<strong>::traits_v>>;
-
 export template<typename strong>
-concept is_strong_typedef = requires {
-    requires is_strong_typedef_like<strong>;
-    requires equal_strong_typedef<strong>;
-};
-
+concept strong_type =
+    std::is_same_v<
+        std::remove_cvref_t<strong>,
+        strong_typedef<
+            typename std::remove_cvref_t<strong>::tag_t,
+            typename std::remove_cvref_t<strong>::raw_t,
+            std::remove_cvref_t<strong>::traits_v>>
+    && !std::is_assignable_v<strong, typename std::remove_cvref_t<strong>::raw_t>
+    && !std::is_convertible_v<strong, typename std::remove_cvref_t<strong>::raw_t>;
 } // namespace st
 
-export template<typename tag, typename raw, st::strong_typedef_trait traits>
-    requires((traits & st::strong_typedef_trait::hash) == st::strong_typedef_trait::hash)
-struct std::hash<st::strong_typedef<tag, raw, traits>> {
-    std::size_t operator()(const st::strong_typedef<tag, raw, traits> &val) const {
-        return std::hash<raw>{}(val.raw);
+export template<st::strong_type strong>
+    requires((std::remove_cvref_t<strong>::traits_v & st::strong_typedef_trait::hash) == st::strong_typedef_trait::hash)
+struct std::hash<strong> {
+    std::size_t operator()(const strong &val) const {
+        return std::hash<typename std::remove_cvref_t<strong>::raw_t>{}(val.raw);
     }
 };

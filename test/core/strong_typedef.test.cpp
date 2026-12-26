@@ -3,23 +3,21 @@
 import std;
 import stay3.core;
 
-template<typename t>
-concept bool_testable = std::convertible_to<t, bool>;
 template<typename type_t, typename type_u>
-concept partially_ordered_with = requires(const std::remove_reference_t<type_t> &t,
-                                          const std::remove_reference_t<type_u> &u) {
-    { t < u } -> bool_testable;
-    { t > u } -> bool_testable;
-    { t <= u } -> bool_testable;
-    { t >= u } -> bool_testable;
-    { u < t } -> bool_testable;
-    { u > t } -> bool_testable;
-    { u <= t } -> bool_testable;
-    { u >= t } -> bool_testable;
+concept partially_ordered_with = requires(const std::remove_reference_t<type_t> &at,
+                                          const std::remove_reference_t<type_u> &au) {
+    { at < au } -> std::convertible_to<bool>;
+    { at > au } -> std::convertible_to<bool>;
+    { at <= au } -> std::convertible_to<bool>;
+    { at >= au } -> std::convertible_to<bool>;
+    { au < at } -> std::convertible_to<bool>;
+    { au > at } -> std::convertible_to<bool>;
+    { au <= at } -> std::convertible_to<bool>;
+    { au >= at } -> std::convertible_to<bool>;
 };
-template<typename T>
-concept std_hashable = requires(const std::remove_cvref_t<T> &value) {
-    { std::hash<std::remove_cvref_t<T>>{}(value) }
+template<typename type>
+concept std_hashable = requires(const std::remove_cvref_t<type> &value) {
+    { std::hash<std::remove_cvref_t<type>>{}(value) }
     -> std::same_as<std::size_t>;
 };
 
@@ -110,16 +108,16 @@ TEST_CASE("Others") {
         STATIC_REQUIRE(std::is_same_v<tag_2, strong_custom::tag_t>);
     }
     SECTION("concepts") {
-        STATIC_REQUIRE(st::is_strong_typedef<st::strong_typedef<struct a, char>>);
-        STATIC_REQUIRE(st::is_strong_typedef<st::strong_typedef<struct a, unsigned long long> &>);
-        STATIC_REQUIRE(st::is_strong_typedef<const st::strong_typedef<struct a> &>);
-        STATIC_REQUIRE(st::is_strong_typedef<const st::strong_typedef<struct a, short> &&>);
-        STATIC_REQUIRE_FALSE(st::is_strong_typedef<std::string_view>);
+        STATIC_REQUIRE(st::strong_type<st::strong_typedef<struct a, char>>);
+        STATIC_REQUIRE(st::strong_type<st::strong_typedef<struct a, unsigned long long> &>);
+        STATIC_REQUIRE(st::strong_type<const st::strong_typedef<struct a> &>);
+        STATIC_REQUIRE(st::strong_type<const st::strong_typedef<struct a, short> &&>);
+        STATIC_REQUIRE_FALSE(st::strong_type<std::string_view>);
         struct b: st::strong_typedef<b> {};
-        STATIC_REQUIRE_FALSE(st::is_strong_typedef<b>);
+        STATIC_REQUIRE_FALSE(st::strong_type<b>);
         struct c: st::strong_typedef<struct d> {};
-        STATIC_REQUIRE_FALSE(st::is_strong_typedef<c>);
+        STATIC_REQUIRE_FALSE(st::strong_type<c>);
         struct e: protected st::strong_typedef<struct e> {};
-        STATIC_REQUIRE_FALSE(st::is_strong_typedef<e>);
+        STATIC_REQUIRE_FALSE(st::strong_type<e>);
     }
 }
