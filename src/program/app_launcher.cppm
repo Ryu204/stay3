@@ -18,6 +18,10 @@ public:
         return m_app->systems();
     }
 
+    app &get_app() {
+        return *m_app;
+    }
+
     void launch() {
 #ifndef __EMSCRIPTEN__
         m_app->run();

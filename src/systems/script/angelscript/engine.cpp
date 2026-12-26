@@ -56,7 +56,7 @@ load_result engine::load_script(script_source source) {
     auto &builder = addons->script_builder;
 
     const std::string &module_name{
-        source.visit([](const auto &source) { return source.module_name; }),
+        std::visit([](const auto &source) { return source.module_name; }, source),
     };
     if(!check(builder.StartNewModule(ptr.get(), module_name.c_str()))) {
         return ret_err{
@@ -66,7 +66,7 @@ load_result engine::load_script(script_source source) {
         };
     }
 
-    if(!source.visit([this](const auto &source) { return load_section(source); })) {
+    if(!std::visit([this](const auto &source) { return load_section(source); }, source)) {
         return ret_err{
             std::format(
                 "{}: Failed to load script content. Check the errors and try again.",

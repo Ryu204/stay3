@@ -10,6 +10,7 @@ import stay3.graphics.core;
 import stay3.core;
 import stay3.physics;
 import stay3.system.render;
+import stay3.system.script;
 import :config;
 
 export namespace st {
@@ -18,6 +19,17 @@ public:
     app(const app_config &config = {});
     system_manager<tree_context> &systems();
     void run();
+
+    template<script::id... ids>
+    app &add_script_system(script::source_list<ids...> sources) {
+        m_ecs_systems
+            .add<script_system<ids...>>(std::move(sources))
+            .template run_as<sys_type::start>(sys_priority::very_low)
+            .template run_as<sys_type::update>(sys_priority::very_low)
+            .template run_as<sys_type::cleanup>(sys_priority::very_high);
+
+        return *this;
+    }
 
 private:
     enum class window_closed : std::uint8_t {

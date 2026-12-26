@@ -108,9 +108,10 @@ target_sources(stay3
 
     src/systems/physics/physics_system.cppm
 
+    src/systems/script/mod.cppm
     src/systems/script/script_system.cppm
     src/systems/script/registrar.cppm
-    src/systems/script/registrar_impl.cppm
+    src/systems/script/source_list.cppm
     src/systems/script/types.cppm
     src/systems/script/angelscript/mod.cppm
     src/systems/script/angelscript/engine.cppm
@@ -137,9 +138,7 @@ target_sources(stay3
     src/systems/render/priv/pipeline.cpp
     src/systems/render/render_system.cpp
     src/systems/text/priv/font_atlas.cpp
-    src/systems/script/script_system.cpp
     src/systems/script/angelscript/engine.cpp
-    src/systems/script/registrar.cpp
 )
 
 set_target_properties(stay3

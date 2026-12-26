@@ -54,13 +54,6 @@ app &app::enable_default_systems() {
         physics.run_as<sys_type::render>(sys_priority::very_high);
     }
 
-    m_ecs_systems
-        .add<script_system_populate_vars>()
-        .run_as<sys_type::start>(sys_priority::very_high);
-    m_ecs_systems
-        .add<script_system>()
-        .run_as<sys_type::start>(sys_priority::very_low);
-
     return *this;
 }
 

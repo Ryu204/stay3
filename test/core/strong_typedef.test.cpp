@@ -15,6 +15,7 @@ concept partially_ordered_with = requires(const std::remove_reference_t<type_t> 
     { au <= at } -> std::convertible_to<bool>;
     { au >= at } -> std::convertible_to<bool>;
 };
+
 template<typename type>
 concept std_hashable = requires(const std::remove_cvref_t<type> &value) {
     { std::hash<std::remove_cvref_t<type>>{}(value) }
@@ -23,6 +24,11 @@ concept std_hashable = requires(const std::remove_cvref_t<type> &value) {
 
 template<typename type>
 concept partially_ordered = partially_ordered_with<type, type>;
+
+template<typename type>
+concept nttp = requires(std::integral_constant<type, type{0}> &actual_type) {
+    actual_type;
+};
 
 TEST_CASE("Separate traits") {
     SECTION("eq") {
@@ -119,5 +125,9 @@ TEST_CASE("Others") {
         STATIC_REQUIRE_FALSE(st::strong_type<c>);
         struct e: protected st::strong_typedef<struct e> {};
         STATIC_REQUIRE_FALSE(st::strong_type<e>);
+    }
+    SECTION("Structural") {
+        STATIC_REQUIRE(nttp<st::strong_typedef<struct tag>>);
+        STATIC_REQUIRE(nttp<st::strong_typedef<strong::with_hash::with_eq>>);
     }
 }
