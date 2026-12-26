@@ -154,5 +154,6 @@ add_custom_test(ecs-entity ecs/entity.test.cpp "Catch2::Catch2WithMain" "")
 add_custom_test(systems-global-transform systems/global_transform.test.cpp "Catch2::Catch2WithMain" "")
 add_custom_test(systems-global-transform-advanced systems/global_transform_advanced.test.cpp "Catch2::Catch2WithMain" "")
 add_custom_test(systems-render-system systems/render_system.test.cpp "Catch2::Catch2WithMain" "")
+add_custom_test(systems-script-smoke-test systems/script/smoke_test.test.cpp "Catch2::Catch2WithMain" "")
 
 add_custom_test(physics-world physics/world.test.cpp "Catch2::Catch2WithMain" "")

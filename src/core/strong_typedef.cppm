@@ -1,5 +1,3 @@
-module;
-#include <type_traits>
 export module stay3.core:strong_typedef;
 
 import std;
@@ -44,7 +42,8 @@ class strong_typedef {
         std::hash<strong_typedef<tag, raw_type, traits>>, void>;
 
 public:
-    constexpr explicit strong_typedef(raw_type value): raw{value} {}
+    constexpr explicit strong_typedef(raw_type value) noexcept
+        : raw{value} {}
 
     using with_order = strong_typedef<tag, raw_type, traits | strong_typedef_trait::order>;
     using with_eq = strong_typedef<tag, raw_type, traits | strong_typedef_trait::eq>;

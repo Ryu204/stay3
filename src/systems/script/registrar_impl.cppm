@@ -2,20 +2,19 @@ module;
 
 #include <cassert>
 
-module stay3.system.script:components_registrar;
+module stay3.system.script:registrar_impl;
 
 import std;
 import stay3.core;
 import stay3.system.script.angelscript;
-import :error;
+import :types;
 
 namespace st {
 
-using script_id = strong_typedef<struct script_id_tag>::with_eq::with_hash;
-
-class components_registrar {
-    std::unordered_map<script_id, as::script_source> m_script_sources;
-    std::vector<script_id> m_ordered_script_sources;
+class registrar_impl {
+    std::unordered_map<script::id, as::script_source> m_script_sources;
+    std::vector<script::id> m_ordered_script_sources;
+    id_generator<script::id::raw_t> idgen;
 
     void cleanup() {
         m_script_sources.clear();
@@ -43,7 +42,8 @@ public:
         return res;
     }
 
-    void register_script_from_memory(script_id id, as::script_source_memory source) {
+    script::id register_script_from_memory(as::script_source_memory source) {
+        const script::id id{idgen.create()};
         assert(!m_script_sources.contains(id) && "Duplicated id");
 
         m_script_sources.try_emplace(
@@ -51,9 +51,11 @@ public:
             std::in_place_type<as::script_source_memory>,
             std::move(source));
         m_ordered_script_sources.push_back(id);
+        return id;
     }
 
-    void register_script_from_file(script_id id, std::filesystem::path filepath, std::optional<std::string> module_name = std::nullopt) {
+    script::id register_script_from_file(std::filesystem::path filepath, std::optional<std::string> module_name = std::nullopt) {
+        const script::id id{idgen.create()};
         assert(!m_script_sources.contains(id) && "Duplicated id");
         std::string module_effective_name = module_name == std::nullopt
                                                 ? filepath.string()
@@ -62,6 +64,7 @@ public:
             id, std::in_place_type<as::script_source_file>,
             std::move(filepath), module_effective_name);
         m_ordered_script_sources.push_back(id);
+        return id;
     }
 };
 } // namespace st

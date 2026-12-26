@@ -1,17 +1,36 @@
-external shared abstract class Component;
+funcdef void LogCallback(const string&in message);
 
-class Bird : Component {
-    protected void start() override {
-        const Vec2i a(1, 2);
-        print(format("{}, {} ", a.x, a.y));
-        const Vec3f b(5.5);
-        print(format("{}, {}, {}", b.x, b.y, b.z));
-        const Vec3f c(1, 2, 3);
-        print(format("{}, {}, {}", c.x, c.y, c.z));
+class Session {
+    int total;
+
+    Session() {
+        total = 0;
     }
 
-    protected void input() override {
-        const Node newChild = this.node.addChild();
-        print(format("New child id: {}, its parent: {}, our id: {}", newChild.id, newChild.parent.id, node.id));
+    void record(int amount) {
+        total += amount;
     }
+
+    int result() const {
+        return total;
+    }
+}
+
+int run(LogCallback@ log, int repetitions) {
+    Session session;
+    string greeting = "AngelScript is running in the host application.";
+
+    if (log is null)
+        return -1;
+
+    log(greeting);
+    log("Creating a script object and processing host input.");
+
+    for (int i = 0; i < repetitions; i++) {
+        session.record(i + 1);
+        log("Processed an iteration.");
+    }
+
+    log("Execution completed.");
+    return session.result();
 }

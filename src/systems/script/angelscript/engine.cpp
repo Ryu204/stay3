@@ -4,6 +4,7 @@ module;
 #include <expected>
 #include <angelscript.h>
 #include <scriptbuilder/scriptbuilder.h>
+#include <scriptstdstring/scriptstdstring.h>
 
 module stay3.system.script.angelscript;
 
@@ -24,13 +25,19 @@ void engine::initialize_engine() {
     require_valid(
         ptr->SetMessageCallback(asFUNCTION(on_error_handler), nullptr, asCALL_CDECL),
         "Failed to set script global error handler");
+    register_primitive_types();
+}
+
+void engine::register_primitive_types() {
+    assert(ptr);
+    RegisterStdString(ptr.get());
 }
 
 void engine::on_error_handler(const asSMessageInfo *msg) {
     log::write(
         convert(msg->type),
         std::format(
-            "Error at {}:{}:{}: {}",
+            "Uncaught error {}:{}:{}: {}",
             msg->section,
             msg->row,
             msg->col,
@@ -48,26 +55,31 @@ load_result engine::load_script(script_source source) {
     using ret_err = std::unexpected<angelscript_error>;
     auto &builder = addons->script_builder;
 
-    const std::string module_name{
-        std::move(source).visit(
-            [](auto &&source) {
-                return std::forward<decltype(source)>(source).module_name;
-            }),
+    const std::string &module_name{
+        source.visit([](const auto &source) { return source.module_name; }),
     };
     if(!check(builder.StartNewModule(ptr.get(), module_name.c_str()))) {
-        return ret_err("Failed to create new module.");
+        return ret_err{
+            std::format(
+                "{}: Failed to create new module.",
+                module_name),
+        };
     }
 
-    if(!std::move(source)
-            .visit(
-                [this](auto &&source) {
-                    return load_section(std::forward<decltype(source)>(source));
-                })) {
-        return ret_err("Failed to load script content. Check the errors and try again.");
+    if(!source.visit([this](const auto &source) { return load_section(source); })) {
+        return ret_err{
+            std::format(
+                "{}: Failed to load script content. Check the errors and try again.",
+                module_name),
+        };
     }
 
     if(!check(builder.BuildModule())) {
-        return ret_err("Failed to compile script. Check the errors and try again.");
+        return ret_err{
+            std::format(
+                "{}: Failed to compile script. Check the errors and try again.",
+                module_name),
+        };
     }
 
     return {};
@@ -76,7 +88,7 @@ load_result engine::load_script(script_source source) {
 bool engine::load_section(const script_source_file &source) {
     assert(ptr);
     auto &builder = addons->script_builder;
-    return check(builder.AddSectionFromFile(source.filepath.filename().c_str()));
+    return check(builder.AddSectionFromFile(source.filepath.string().c_str()));
 }
 
 bool engine::load_section(const script_source_memory &source) {

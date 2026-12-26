@@ -27,6 +27,7 @@ export class engine {
     std::unique_ptr<engine_addons> addons;
 
     void initialize_engine();
+    void register_primitive_types();
     static void on_error_handler(const asSMessageInfo *msg);
     [[nodiscard]] bool load_section(const script_source_file &source);
     [[nodiscard]] bool load_section(const script_source_memory &source);
