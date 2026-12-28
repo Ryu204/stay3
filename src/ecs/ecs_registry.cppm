@@ -122,6 +122,7 @@ class ecs_registry {
         comp *m_component;
     };
 
+public:
     template<component comp>
     using proxy = std::conditional_t<is_mut_v<comp>,
                                      write_access_proxy<comp>,
@@ -129,6 +130,7 @@ class ecs_registry {
                                                         empty_proxy<comp>,
                                                         read_access_proxy<std::add_const_t<comp>>>>;
 
+private:
     template<component comp>
     proxy<comp> make_proxy(entity en) {
         if constexpr(is_mut_v<comp>) {

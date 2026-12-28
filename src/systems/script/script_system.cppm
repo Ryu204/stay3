@@ -2,112 +2,104 @@ module;
 
 #include <cassert>
 
-export module stay3.system.script:main;
+export module stay3.system.script;
 
 import std;
-import stay3.node;
 import stay3.core;
-import stay3.input;
 import stay3.ecs;
-import stay3.system.script.angelscript;
+import stay3.node;
+import stay3.input;
 
 export import :types;
-export import :registrar;
+export import :source_list;
+export import :comp;
+export import :comp_impl;
+export import :comp_db;
 
 namespace st {
 
-export template<script::id... ids>
-class script_system;
+export class script_system;
 
 namespace script {
 
 export class status {
     bool m_did_error_occur{false};
-    template<id... ids>
     friend class st::script_system;
 
 public:
-    [[nodiscard]] bool did_error_occur() const {
-        return m_did_error_occur;
-    }
+    [[nodiscard]] bool did_error_occur() const;
 };
 
 } // namespace script
 
-export template<script::id... ids>
-class script_system {
-    script::source_list<ids...> m_sources;
-    std::optional<as::engine> m_engine;
+struct state {
+    as::engine engine;
+    comp_db db;
+};
 
-    static script::status &add_vars(any_map &vars) {
-        return vars.emplace<script::status>();
-    }
+struct sources {
+    std::vector<script::source> src;
+    std::vector<script::id> ids;
+};
 
-    static void remove_vars(any_map &vars) {
-        vars.erase<script::status>();
-    }
+export class script_system {
+    std::optional<state> m_state;
+    std::optional<sources> m_sources;
 
-    void setup_signals(ecs_registry &) {
-    }
-
-    [[nodiscard]] std::expected<void, std::monostate> load_scripts(tree_context &) {
-        m_engine = std::make_optional<as::engine>();
-
-        registrar rgt;
-        auto &&sources = std::move(m_sources).consume_content();
-        auto register_script = [&rgt]<script::id sid>(script::source src) {
-            std::visit(
-                [&rgt](auto &&src) {
-                    rgt.register_script<sid>(std::forward<decltype(src)>(src));
-                },
-                std::move(src));
-        };
-        assert(sizeof...(ids) == sources.size());
-        auto source_i = 0u;
-        (register_script.template operator()<ids>(std::move(sources[source_i++])), ...);
-
-        if(auto load_result = rgt.load_all_scripts(*m_engine)) {
-            log::warn("There are ", load_result->size(), " error(s) when loading scripts during system start");
-            for(auto i = 0u; i < load_result->size(); ++i) {
-                const auto &msg = load_result->at(i);
-                log::warn("Error ", i, ": ", msg.message);
-            }
-            return std::unexpected{std::monostate{}};
+    template<script::id id>
+    void on_comp_constructed(ecs_registry &reg, entity en) {
+        auto &&base_impl = on_comp_constructed(id, reg, en);
+        if(base_impl.has_value()) {
+            reg.emplace<script::comp_impl<id>>(en, std::move(base_impl.value()));
         }
-        return {};
     }
+    std::optional<script::base_comp_impl> on_comp_constructed(script::id id, ecs_registry &reg, entity en);
+
+    template<script::id id>
+    void on_comp_destroyed(ecs_registry &reg, entity en) {
+        reg.destroy_if_exist<script::comp_impl<id>>(en);
+    }
+    template<script::id id>
+    void on_comp_impl_destroyed(ecs_registry &reg, entity en) {
+        auto proxy = reg.get<mut<script::comp_impl<id>>>(en);
+        on_comp_impl_destroyed(*proxy, reg, en);
+    }
+    void on_comp_impl_destroyed(script::base_comp_impl &impl, ecs_registry &reg, entity en);
+
+    void (script_system::*setup_signals)(ecs_registry &reg);
+    template<script::id... ids>
+    void setup_signals_impl(ecs_registry &reg) {
+        const auto fn = [&reg, this]<script::id id>() {
+            reg.on<comp_event::construct, script::comp<id>>().template connect<&script_system::on_comp_constructed<id>>(*this);
+            reg.on<comp_event::destroy, script::comp<id>>().template connect<&script_system::on_comp_destroyed<id>>(*this);
+            reg.on<comp_event::destroy, script::comp_impl<id>>().template connect<&script_system::on_comp_impl_destroyed<id>>(*this);
+        };
+        (fn.template operator()<ids>(), ...);
+    }
+
+    [[nodiscard]] std::expected<void, std::monostate> load_scripts(tree_context &);
+
+    static void remove_vars(any_map &vars);
+    static script::status &add_vars(any_map &vars);
 
 public:
-    static_assert(std::is_move_constructible_v<script::source_list<ids...>>);
-    script_system(script::source_list<ids...> sources)
-        : m_sources{std::move(sources)} {
+    template<script::id... ids>
+    script_system(script::source_list<ids...> src)
+        : m_sources{
+              {
+                  std::move(src).consume_content(),
+                  {ids...},
+              },
+          },
+          setup_signals{&script_system::setup_signals_impl<ids...>} {
+        static_assert(std::is_move_constructible_v<decltype(src)>);
     }
 
-    void start(tree_context &ctx) {
-        auto &vars = ctx.vars();
-        auto &status = add_vars(vars);
-        if(!load_scripts(ctx).has_value()) {
-            status.m_did_error_occur = true;
-        }
-
-        auto &reg = ctx.ecs();
-        setup_signals(reg);
-    }
-
-    void cleanup(tree_context &ctx) {
-        auto &vars = ctx.vars();
-        remove_vars(vars);
-        m_engine.reset();
-    }
-
-    void update(seconds, tree_context &) {
-    }
-
-    void post_update(seconds, tree_context &) {
-    }
-
-    void input(const event &, tree_context &) {
-    }
+    void start(tree_context &ctx);
+    void cleanup(tree_context &ctx);
+    void update(seconds, tree_context &);
+    void post_update(seconds, tree_context &);
+    void input(const event &, tree_context &);
 };
 
 } // namespace st

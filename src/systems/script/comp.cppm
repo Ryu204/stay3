@@ -1,10 +1,12 @@
 export module stay3.system.script:comp;
 
+import stay3.ecs;
+import :types;
+
 namespace st::script {
 
 export template<script::id id>
-class comp {};
-
-export class type_erasure {};
+struct comp {
+};
 
 } // namespace st::script

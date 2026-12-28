@@ -23,7 +23,7 @@ public:
     template<script::id... ids>
     app &add_script_system(script::source_list<ids...> sources) {
         m_ecs_systems
-            .add<script_system<ids...>>(std::move(sources))
+            .add<script_system>(std::move(sources))
             .template run_as<sys_type::start>(sys_priority::very_low)
             .template run_as<sys_type::update>(sys_priority::very_low)
             .template run_as<sys_type::cleanup>(sys_priority::very_high);

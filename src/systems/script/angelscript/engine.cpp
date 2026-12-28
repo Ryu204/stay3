@@ -1,7 +1,6 @@
 module;
 
 #include <cassert>
-#include <expected>
 #include <angelscript.h>
 #include <scriptbuilder/scriptbuilder.h>
 #include <scriptstdstring/scriptstdstring.h>
@@ -10,14 +9,21 @@ module stay3.system.script.angelscript;
 
 import std;
 import stay3.core;
-import :assert;
 import :convert;
+import :error_handling;
+import :func;
+import :type_info;
 
 namespace st::as {
 
 void engine_deleter::operator()(asIScriptEngine *ptr) {
     assert(ptr);
-    ptr->ShutDownAndRelease();
+    require_valid(ptr->ShutDownAndRelease(), "Failed to destroy angelscript engine");
+}
+
+void context_deleter::operator()(asIScriptContext *ctx) {
+    assert(ctx);
+    require_valid(ctx->Release(), "Failed to destroy angelscript context");
 }
 
 void engine::initialize_engine() {
@@ -25,12 +31,25 @@ void engine::initialize_engine() {
     require_valid(
         ptr->SetMessageCallback(asFUNCTION(on_error_handler), nullptr, asCALL_CDECL),
         "Failed to set script global error handler");
+    require_valid(ptr->SetTranslateAppExceptionCallback(
+                      asFUNCTION(translate_exception), nullptr, asCALL_CDECL),
+                  "Failed to set exception translation handler");
     register_primitive_types();
+    register_builtin_functions();
+    addons = std::make_unique<engine_addons>();
+    ctx = decltype(ctx){ptr->CreateContext()};
 }
 
 void engine::register_primitive_types() {
     assert(ptr);
     RegisterStdString(ptr.get());
+}
+
+void engine::register_builtin_functions() {
+    assert(ptr);
+    require_valid(ptr->RegisterGlobalFunction(
+                      "void print(const string &in)", asFUNCTION(log::info<const std::string &>), asCALL_CDECL),
+                  "Failed to register \"print\"");
 }
 
 void engine::on_error_handler(const asSMessageInfo *msg) {
@@ -44,8 +63,24 @@ void engine::on_error_handler(const asSMessageInfo *msg) {
             msg->message));
 }
 
+void engine::translate_exception(asIScriptContext *ctx) {
+    try {
+        throw;
+    } catch(angelscript_error &e) {
+        e.message = "Angelscript exception: " + e.message;
+        ctx->SetException(e.what());
+    } catch(error &e) {
+        e.message = "Host exception: " + e.message;
+        ctx->SetException(e.what());
+    } catch(std::exception &e) {
+        ctx->SetException(e.what());
+    } catch(...) {
+        ctx->SetException("Unknown exception");
+    }
+}
+
 engine::engine()
-    : ptr{asCreateScriptEngine()}, addons{std::make_unique<engine_addons>()} {
+    : ptr{asCreateScriptEngine()} {
     assert(ptr && "Failed to create script engine");
     initialize_engine();
 }
@@ -82,7 +117,16 @@ load_result engine::load_script(script_source source) {
         };
     }
 
-    return {};
+    return build_type_info(module_name);
+}
+
+build_type_info_result engine::build_type_info(const std::string &module_name) {
+    assert(ptr);
+    const auto *built_module =
+        ptr->GetModule(module_name.c_str(), asEGMFlags::asGM_ONLY_IF_EXISTS);
+    auto &builder = addons->script_builder;
+    assert(built_module && "module was not built");
+    return component_type_info::build_type_info(builder, *built_module);
 }
 
 bool engine::load_section(const script_source_file &source) {

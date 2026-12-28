@@ -1,10 +1,12 @@
 funcdef void LogCallback(const string&in message);
 
+[component]
 class Session {
     int total;
 
     Session() {
         total = 0;
+        print("Hello, world!");
     }
 
     void record(int amount) {

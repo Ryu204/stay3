@@ -108,17 +108,25 @@ target_sources(stay3
 
     src/systems/physics/physics_system.cppm
 
-    src/systems/script/mod.cppm
     src/systems/script/script_system.cppm
     src/systems/script/registrar.cppm
     src/systems/script/source_list.cppm
     src/systems/script/types.cppm
+    src/systems/script/comp.cppm
+    src/systems/script/comp_impl.cppm
+    src/systems/script/comp_db.cppm
     src/systems/script/angelscript/mod.cppm
     src/systems/script/angelscript/engine.cppm
     src/systems/script/angelscript/convert.cppm
+    src/systems/script/angelscript/type_info.cppm
+    src/systems/script/angelscript/comp_object.cppm
+    src/systems/script/angelscript/func.cppm
+    src/systems/script/angelscript/special_methods.cppm
     src/systems/script/angelscript/script_source.cppm
-    src/systems/script/angelscript/assert.cppm
+    src/systems/script/angelscript/error_handling.cppm
+    src/systems/script/angelscript/traits.cppm
     src/systems/script/angelscript/error.cppm
+    src/systems/script/angelscript/reserved_keywords.cppm
 
     PRIVATE
 
@@ -139,6 +147,8 @@ target_sources(stay3
     src/systems/render/render_system.cpp
     src/systems/text/priv/font_atlas.cpp
     src/systems/script/angelscript/engine.cpp
+    src/systems/script/angelscript/type_info.cpp
+    src/systems/script/script_system.cpp
 )
 
 set_target_properties(stay3

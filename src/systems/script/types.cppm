@@ -14,6 +14,7 @@ using id = strong_typedef<struct script_id_tag, std::uint32_t>::with_eq::with_ha
 
 struct script_error: public as::angelscript_error {
     using angelscript_error::angelscript_error;
+    script_error(angelscript_error&& base) : angelscript_error{std::move(base)} {}
 };
 
 } // namespace st

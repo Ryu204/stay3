@@ -31,7 +31,6 @@ class source_list {
 
 public:
     source_list(std::vector<source> sources = {}): m_sources{std::move(sources)} {
-        std::cout << sizeof...(ids) << ' ' << sources.size() << '\n';
         assert(sizeof...(ids) == m_sources.size() && "Mismatch runtime size");
     }
 
