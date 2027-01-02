@@ -68,4 +68,7 @@ public:
     }
 };
 
+export template<typename type>
+source_list(type) -> source_list<>;
+
 } // namespace st::script

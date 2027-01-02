@@ -27,6 +27,14 @@ struct wasm_runtime_may_not_exit: public Catch::EventListenerBase {
 };
 #endif
 
+struct test_exception: std::exception {
+    std::string message;
+    [[nodiscard]] const char *what() const noexcept override {
+        return message.c_str();
+    }
+    test_exception(std::string message): message{std::move(message)} {}
+};
+
 std::ostream &operator<<(std::ostream &os, const mat4f &mat) {
     os << "mat4f[\n";
     for(int i = 0; i < 4; ++i) {

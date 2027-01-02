@@ -22,12 +22,18 @@ export class script_system;
 
 namespace script {
 
+using frame_errors = std::vector<script_error>;
+
 export class status {
     bool m_did_error_occur{false};
     friend class st::script_system;
+    frame_errors m_last_frame_errors;
 
 public:
     [[nodiscard]] bool did_error_occur() const;
+    frame_errors &last_frame_errors() {
+        return m_last_frame_errors;
+    }
 };
 
 } // namespace script
@@ -45,6 +51,7 @@ struct sources {
 export class script_system {
     std::optional<state> m_state;
     std::optional<sources> m_sources;
+    script::frame_errors m_error_buffer;
 
     template<script::id id>
     void on_comp_constructed(ecs_registry &reg, entity en) {
@@ -82,6 +89,19 @@ export class script_system {
     static void remove_vars(any_map &vars);
     static script::status &add_vars(any_map &vars);
 
+    template<log::level level, typename t>
+    void write_log(t &&content) {
+        if constexpr(std::same_as<std::remove_cvref_t<t>, script_error>) {
+            log::write(level, content.message);
+            m_error_buffer.emplace_back(std::forward<t>(content));
+        } else if(level != log::level::error && level != log::level::warn) {
+            log::write(level, std::forward<t>(content));
+        } else {
+            log::write(level, content);
+            m_error_buffer.emplace_back(std::forward<t>(content));
+        }
+    }
+
 public:
     template<script::id... ids>
     script_system(script::source_list<ids...> src)
@@ -97,9 +117,9 @@ public:
 
     void start(tree_context &ctx);
     void cleanup(tree_context &ctx);
-    void update(seconds, tree_context &);
-    void post_update(seconds, tree_context &);
-    void input(const event &, tree_context &);
+    void update(seconds dt, tree_context &ctx);
+    void post_update(seconds dt, tree_context &ctx);
+    void input(const event &ev, tree_context &ctx);
 };
 
 } // namespace st

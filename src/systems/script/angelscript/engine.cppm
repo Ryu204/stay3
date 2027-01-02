@@ -42,7 +42,7 @@ export class engine {
     void register_primitive_types();
     void register_builtin_functions();
     static void on_error_handler(const asSMessageInfo *msg);
-    static void translate_exception(asIScriptContext *ctx);
+    static void translate_exception_from_host(asIScriptContext *ctx);
     [[nodiscard]] bool load_section(const script_source_file &source);
     [[nodiscard]] bool load_section(const script_source_memory &source);
     [[nodiscard]] build_type_info_result build_type_info(const std::string &module_name);
@@ -62,8 +62,7 @@ public:
         }
         if(result == asEXECUTION_EXCEPTION) {
             return std::unexpected<angelscript_error>{
-                std::format("Script exception:\n{}\n\nDetails:{}",
-                            ctx->GetExceptionString(), get_exception_str(ctx.get(), true)),
+                std::format("Script throws exception:\n{}", get_exception_str(ctx.get(), true)),
             };
         }
         return std::unexpected<angelscript_error>{"Unknown error"};

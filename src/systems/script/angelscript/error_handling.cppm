@@ -41,29 +41,34 @@ std::string get_exception_str(asIScriptContext *ctx, bool show_stack) {
     const char *section = nullptr;
     int line = ctx->GetExceptionLineNumber(nullptr, &section);
     const auto *maybe_module_name = func->GetModuleName();
-    text << "func: " << func->GetDeclaration() << "\n";
-    text << "modl: " << (maybe_module_name != nullptr ? maybe_module_name : "N/A") << "\n";
-    text << "sect: " << (section != nullptr ? section : "N/A") << "\n";
-    text << "line: " << line << "\n";
-    text << "desc: " << ctx->GetExceptionString() << "\n";
+    const auto *module_name = maybe_module_name != nullptr ? maybe_module_name : "<module>";
+    const auto *section_name = section != nullptr ? section : "<section>";
+    const auto *func_name = func->GetDeclaration();
+    const auto *desc = ctx->GetExceptionString();
+
+    text << module_name << ':' << section_name << ':' << line
+         << ':' << func_name << ":\n"
+         << "Throws \"" << desc << '"';
 
     if(show_stack) {
-        text << "--- call stack ---\n";
+        text << "\n--- begin call stack ---";
         for(asUINT i = 1; i < ctx->GetCallstackSize(); i++) {
             func = ctx->GetFunction(i);
+            text << '\n';
             if(func != nullptr) {
                 if(func->GetFuncType() == asFUNC_SCRIPT) {
                     line = ctx->GetLineNumber(i, nullptr, &section);
-                    text << (section != nullptr ? section : "N/A") << " (" << line << "): " << func->GetDeclaration() << "\n";
+                    text << (section != nullptr ? section : "<section>") << ':' << line << ':' << func->GetDeclaration();
                 } else {
                     // The context is being reused by the application for a nested call
-                    text << "{...application...}: " << func->GetDeclaration() << "\n";
+                    text << "{...application...}: " << func->GetDeclaration();
                 }
             } else {
                 // The context is being reused by the script engine for a nested call
-                text << "{...script engine...}\n";
+                text << "{...script engine...}";
             }
         }
+        text << "\n--- end call stack ----";
     }
 
     return text.str();

@@ -3,6 +3,7 @@ module;
 #include <cassert>
 #include <angelscript.h>
 #include <scriptbuilder/scriptbuilder.h>
+#include <scripthelper/scripthelper.h>
 #include <scriptstdstring/scriptstdstring.h>
 
 module stay3.system.script.angelscript;
@@ -32,7 +33,7 @@ void engine::initialize_engine() {
         ptr->SetMessageCallback(asFUNCTION(on_error_handler), nullptr, asCALL_CDECL),
         "Failed to set script global error handler");
     require_valid(ptr->SetTranslateAppExceptionCallback(
-                      asFUNCTION(translate_exception), nullptr, asCALL_CDECL),
+                      asFUNCTION(translate_exception_from_host), nullptr, asCALL_CDECL),
                   "Failed to set exception translation handler");
     register_primitive_types();
     register_builtin_functions();
@@ -50,27 +51,28 @@ void engine::register_builtin_functions() {
     require_valid(ptr->RegisterGlobalFunction(
                       "void print(const string &in)", asFUNCTION(log::info<const std::string &>), asCALL_CDECL),
                   "Failed to register \"print\"");
+    RegisterExceptionRoutines(ptr.get());
 }
 
 void engine::on_error_handler(const asSMessageInfo *msg) {
     log::write(
         convert(msg->type),
         std::format(
-            "Uncaught error {}:{}:{}: {}",
+            "Script uncaught error at {}:{}:{}: {}",
             msg->section,
             msg->row,
             msg->col,
             msg->message));
 }
 
-void engine::translate_exception(asIScriptContext *ctx) {
+void engine::translate_exception_from_host(asIScriptContext *ctx) {
     try {
         throw;
     } catch(angelscript_error &e) {
-        e.message = "Angelscript exception: " + e.message;
+        e.message = "Internal Angelscript exception: " + e.message;
         ctx->SetException(e.what());
     } catch(error &e) {
-        e.message = "Host exception: " + e.message;
+        e.message = "Internal engine exception: " + e.message;
         ctx->SetException(e.what());
     } catch(std::exception &e) {
         ctx->SetException(e.what());
@@ -95,25 +97,19 @@ load_result engine::load_script(script_source source) {
     };
     if(!check(builder.StartNewModule(ptr.get(), module_name.c_str()))) {
         return ret_err{
-            std::format(
-                "{}: Failed to create new module.",
-                module_name),
+            "Failed to create new module.",
         };
     }
 
     if(!std::visit([this](const auto &source) { return load_section(source); }, source)) {
         return ret_err{
-            std::format(
-                "{}: Failed to load script content. Check the errors and try again.",
-                module_name),
+            "Failed to load script content. Check the errors and try again.",
         };
     }
 
     if(!check(builder.BuildModule())) {
         return ret_err{
-            std::format(
-                "{}: Failed to compile script. Check the errors and try again.",
-                module_name),
+            "Failed to compile script. Check the errors and try again.",
         };
     }
 
